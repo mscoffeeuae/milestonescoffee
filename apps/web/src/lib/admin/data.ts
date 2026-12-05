@@ -11,6 +11,9 @@ export interface AdminBranch {
   slug: string;
   emirate: string;
   isFallback: boolean;
+  /** Visible on the public site. Hidden branches are only returned with includeHidden. */
+  active: boolean;
+  hasHero: boolean;
   state: OpenState;
   missing: MissingField[];
   updatedAt: string | null;
@@ -34,6 +37,7 @@ interface RawBranch {
   nameAr?: string | null;
   slug?: string;
   emirate?: string;
+  isActive?: boolean | null;
   phone?: string | null;
   services?: unknown[] | null;
   openingHours?: Hours | null;
@@ -42,9 +46,9 @@ interface RawBranch {
   heroImage?: unknown;
 }
 
-const QUERY = `{
-  "branches": *[_type == "branch" && isActive == true] | order(emirate asc, nameEn asc) {
-    _id, _updatedAt, nameEn, nameAr, "slug": slug.current, emirate, phone, services, openingHours,
+const query = (includeHidden: boolean) => `{
+  "branches": *[_type == "branch"${includeHidden ? '' : ' && isActive == true'}] | order(emirate asc, nameEn asc) {
+    _id, _updatedAt, nameEn, nameAr, "slug": slug.current, emirate, isActive, phone, services, openingHours,
     "hasHero": defined(heroImage.asset), "galleryCount": count(galleryImages)
   },
   "menuItems": count(*[_type == "menuProduct"]),
@@ -104,6 +108,8 @@ function normalise(b: RawBranch, isFallback: boolean): AdminBranch {
     slug: b.slug ?? '',
     emirate: b.emirate ?? '',
     isFallback,
+    active: isFallback || b.isActive === true,
+    hasHero: isFallback ? Boolean(b.heroImage) : Boolean(b.hasHero),
     state: openState(b.openingHours),
     missing,
     updatedAt: b._updatedAt ?? null,
@@ -111,7 +117,7 @@ function normalise(b: RawBranch, isFallback: boolean): AdminBranch {
 }
 
 /** Fresh (non-CDN) read so edits show up immediately in the admin. */
-export async function getSnapshot(): Promise<AdminSnapshot> {
+export async function getSnapshot({ includeHidden = false }: { includeHidden?: boolean } = {}): Promise<AdminSnapshot> {
   const projectId = process.env['NEXT_PUBLIC_SANITY_PROJECT_ID'];
   let raw: { branches: RawBranch[]; menuItems: number; lastEdit: string | null } | null = null;
   if (projectId) {
@@ -123,15 +129,17 @@ export async function getSnapshot(): Promise<AdminSnapshot> {
         useCdn: false,
         perspective: 'published',
       });
-      raw = await client.fetch(QUERY);
+      raw = await client.fetch(query(includeHidden));
     } catch (err) {
       console.error('[admin] sanity fetch failed', err);
     }
   }
 
   const cmsBranches = raw?.branches ?? [];
-  const usingFallback = cmsBranches.length === 0;
-  const branches = usingFallback
+  // The public site falls back only when the CMS has no active branch, so mirror that here.
+  const usingFallback = !cmsBranches.some((b) => b.isActive === true);
+  // Admin branch list: show CMS documents whenever any exist, hidden ones included.
+  const branches = cmsBranches.length === 0 || (usingFallback && !includeHidden)
     ? (BRANCHES_FALLBACK as unknown as RawBranch[]).map((b) => normalise(b, true))
     : cmsBranches.map((b) => normalise(b, false));
 
