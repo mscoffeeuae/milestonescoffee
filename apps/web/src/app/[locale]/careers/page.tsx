@@ -34,10 +34,10 @@ export default async function CareersPage({ params }: { params: Promise<{ locale
         {isAr ? 'انتقل إلى المحتوى الرئيسي' : 'Skip to main content'}
       </a>
       <SiteHeader locale={typedLocale} />
-      <main id="main-content" className="min-h-screen bg-[var(--color-brand-ivory,#F5F0E8)]">
+      <main id="main-content" className="min-h-screen bg-[var(--color-brand-ivory,#FAF8F5)]">
         <div className="container mx-auto px-4 py-12">
-          <section className="rounded-md bg-[var(--color-brand-espresso,#3B1F0E)] p-8 text-white md:p-14">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--color-brand-gold,#C9A87C)]">
+          <section className="rounded-md bg-[var(--color-brand-espresso,#10213B)] p-8 text-white md:p-14">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--color-brand-gold,#C9A86C)]">
               {isAr ? 'انضم إلى الفريق' : 'Join the team'}
             </p>
             <h1 className="mt-3 text-4xl font-semibold md:text-5xl" style={{ color: '#fff' }}>
@@ -49,7 +49,7 @@ export default async function CareersPage({ params }: { params: Promise<{ locale
           </section>
 
           <section className="mt-8 rounded-md bg-white p-6 shadow-sm">
-            <h2 className="text-2xl font-semibold text-[var(--color-brand-espresso,#3B1F0E)]">
+            <h2 className="text-2xl font-semibold text-[var(--color-brand-espresso,#10213B)]">
               {isAr ? 'الوظائف المتاحة' : 'Open roles'}
             </h2>
             <p className="mt-2 text-sm text-black/60">
@@ -59,7 +59,7 @@ export default async function CareersPage({ params }: { params: Promise<{ locale
           </section>
 
           <section className="mt-8 rounded-md bg-white p-6 shadow-sm">
-            <h2 className="text-2xl font-semibold text-[var(--color-brand-espresso,#3B1F0E)]">
+            <h2 className="text-2xl font-semibold text-[var(--color-brand-espresso,#10213B)]">
               {isAr ? 'أرسل سيرتك الذاتية' : 'Send your CV'}
             </h2>
             <p className="mt-2 text-sm text-black/60">

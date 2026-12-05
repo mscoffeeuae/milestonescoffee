@@ -92,22 +92,22 @@ export default async function MenuPage({
         />
       )}
       <SiteHeader locale={typedLocale} />
-      <main id="main-content" className="min-h-screen bg-[var(--color-brand-ivory,#F5F0E8)]">
+      <main id="main-content" className="min-h-screen bg-[var(--color-brand-ivory,#FAF8F5)]">
 {isDemo && (
           <div role="note" className="bg-amber-400 px-4 py-2 text-center text-sm font-semibold text-black">
             DEV PREVIEW — demo data shown because the CMS is empty. Never shown in production.
           </div>
         )}
         {/* Hero */}
-        <section className="relative overflow-hidden bg-[var(--color-brand-espresso,#3B1F0E)] text-white">
+        <section className="relative overflow-hidden bg-[var(--color-brand-espresso,#10213B)] text-white">
           <div
             aria-hidden
             className="absolute inset-0 opacity-20"
-            style={{ backgroundImage: 'radial-gradient(circle at 20% 30%, #C9A87C 0, transparent 40%), radial-gradient(circle at 85% 70%, #A0784A 0, transparent 35%)' }}
+            style={{ backgroundImage: 'radial-gradient(circle at 20% 30%, #C9A86C 0, transparent 40%), radial-gradient(circle at 85% 70%, #9F633A 0, transparent 35%)' }}
           />
           <div aria-hidden className="absolute inset-0" style={{ backgroundImage: "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='64' height='64'><ellipse cx='32' cy='32' rx='5' ry='8' transform='rotate(35 32 32)' fill='%23C9A87C' fill-opacity='0.12'/></svg>\")" }} />
           <div className="container relative mx-auto px-4 py-16 md:py-20">
-            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-[var(--color-brand-gold,#C9A87C)]">
+            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-[var(--color-brand-gold,#C9A86C)]">
               Milestones Coffee
             </p>
             <h1 className="mt-2 text-4xl md:text-5xl font-bold" style={{ color: "#fff" }}>
@@ -118,16 +118,16 @@ export default async function MenuPage({
               <dl className="mt-8 flex flex-wrap gap-8">
                 <div>
                   <dt className="text-xs uppercase tracking-wide text-white/60">{isAr ? 'الأقسام' : 'Categories'}</dt>
-                  <dd className="text-3xl font-bold text-[var(--color-brand-gold,#C9A87C)]">{categories.length}</dd>
+                  <dd className="text-3xl font-bold text-[var(--color-brand-gold,#C9A86C)]">{categories.length}</dd>
                 </div>
                 <div>
                   <dt className="text-xs uppercase tracking-wide text-white/60">{isAr ? 'الأصناف' : 'Items'}</dt>
-                  <dd className="text-3xl font-bold text-[var(--color-brand-gold,#C9A87C)]">{itemCount}</dd>
+                  <dd className="text-3xl font-bold text-[var(--color-brand-gold,#C9A86C)]">{itemCount}</dd>
                 </div>
                 {newCount > 0 && (
                   <div>
                     <dt className="text-xs uppercase tracking-wide text-white/60">{isAr ? 'جديد' : 'New'}</dt>
-                    <dd className="text-3xl font-bold text-[var(--color-brand-gold,#C9A87C)]">{newCount}</dd>
+                    <dd className="text-3xl font-bold text-[var(--color-brand-gold,#C9A86C)]">{newCount}</dd>
                   </div>
                 )}
               </dl>

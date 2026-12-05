@@ -16,7 +16,7 @@ export function BranchDirections({ isAr, coords, address }: BranchDirectionsProp
   if (!destination) return null;
   return (
     <div className="mt-4 print:hidden">
-      <h3 className="mb-2 text-sm font-semibold text-[var(--color-brand-espresso,#3B1F0E)]">
+      <h3 className="mb-2 text-sm font-semibold text-[var(--color-brand-espresso,#10213B)]">
         {isAr ? 'الاتجاهات حسب وسيلة التنقل' : 'Directions by mode'}
       </h3>
       <ul role="list" className="grid grid-cols-3 gap-2">

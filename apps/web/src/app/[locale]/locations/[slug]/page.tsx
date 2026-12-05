@@ -202,13 +202,13 @@ export default async function BranchPage({
       />
       <style dangerouslySetInnerHTML={{ __html: PRINT_CSS }} />
       <SiteHeader locale={typedLocale} />
-      <main id="main-content" className="min-h-screen bg-[var(--color-brand-ivory,#F5F0E8)]">
+      <main id="main-content" className="min-h-screen bg-[var(--color-brand-ivory,#FAF8F5)]">
         {/* Hero */}
-        <section className="branch-hero relative overflow-hidden bg-[var(--color-brand-espresso,#3B1F0E)] text-white">
+        <section className="branch-hero relative overflow-hidden bg-[var(--color-brand-espresso,#10213B)] text-white">
           <div
             aria-hidden
             className="absolute inset-0 opacity-20"
-            style={{ backgroundImage: 'radial-gradient(circle at 80% 20%, #C9A87C 0, transparent 40%), radial-gradient(circle at 10% 90%, #A0784A 0, transparent 35%)' }}
+            style={{ backgroundImage: 'radial-gradient(circle at 80% 20%, #C9A86C 0, transparent 40%), radial-gradient(circle at 10% 90%, #9F633A 0, transparent 35%)' }}
           />
           <div className="container relative mx-auto px-4 py-10 md:py-16">
             <nav aria-label={isAr ? 'مسار التنقل' : 'Breadcrumb'} className="text-sm text-white/60">
@@ -258,12 +258,12 @@ export default async function BranchPage({
 
             {branch.services && branch.services.length > 0 && (
               <section aria-labelledby="svc-h" className="ms-surface ms-pad">
-                <h2 id="svc-h" className="mb-4 text-xl font-bold text-[var(--color-brand-espresso,#3B1F0E)]">
+                <h2 id="svc-h" className="mb-4 text-xl font-bold text-[var(--color-brand-espresso,#10213B)]">
                   {isAr ? 'الخدمات المتاحة' : 'Available services'}
                 </h2>
                 <ul className="flex flex-wrap gap-2" role="list">
                   {branch.services.map((s) => (
-                    <li key={s} className="rounded-full bg-[var(--color-brand-ivory,#F5F0E8)] px-3 py-1 text-sm text-[var(--color-brand-espresso,#3B1F0E)] ring-1 ring-[var(--color-brand-gold,#C9A87C)]/40">
+                    <li key={s} className="rounded-full bg-[var(--color-brand-ivory,#FAF8F5)] px-3 py-1 text-sm text-[var(--color-brand-espresso,#10213B)] ring-1 ring-[var(--color-brand-gold,#C9A86C)]/40">
                       {SERVICES[s]?.[isAr ? 1 : 0] ?? s}
                     </li>
                   ))}
@@ -273,7 +273,7 @@ export default async function BranchPage({
 
             {accessItems.length > 0 && (
               <section aria-labelledby="access-h" className="ms-surface ms-pad">
-                <h2 id="access-h" className="mb-4 text-xl font-bold text-[var(--color-brand-espresso,#3B1F0E)]">
+                <h2 id="access-h" className="mb-4 text-xl font-bold text-[var(--color-brand-espresso,#10213B)]">
                   {isAr ? 'إمكانية الوصول والمرافق' : 'Accessibility & facilities'}
                 </h2>
                 <ul role="list" className="grid gap-2 text-sm sm:grid-cols-3">
@@ -292,7 +292,7 @@ export default async function BranchPage({
             </div>
 
             <div>
-              <Link href={`/${typedLocale}/locations`} className="text-sm font-semibold text-[var(--color-brand-bronze,#A0784A)] no-underline hover:underline">
+              <Link href={`/${typedLocale}/locations`} className="text-sm font-semibold text-[var(--color-brand-bronze,#9F633A)] no-underline hover:underline">
                 {isAr ? '→ جميع الفروع' : '← All branches'}
               </Link>
             </div>
@@ -313,7 +313,7 @@ export default async function BranchPage({
             />
             </div>
             <section className="ms-surface ms-pad">
-              <h2 className="mb-2 text-lg font-bold text-[var(--color-brand-espresso,#3B1F0E)]">{isAr ? 'العنوان' : 'Address'}</h2>
+              <h2 className="mb-2 text-lg font-bold text-[var(--color-brand-espresso,#10213B)]">{isAr ? 'العنوان' : 'Address'}</h2>
               {address && <address className="text-sm not-italic text-black/60">{address}</address>}
               <div className="mt-4 flex flex-col gap-2">
                 {branch.googleMapsUrl && (
@@ -354,7 +354,7 @@ export default async function BranchPage({
 
             {branch.openingHours && (
               <section className="ms-surface ms-pad">
-                <h2 className="mb-3 text-lg font-bold text-[var(--color-brand-espresso,#3B1F0E)]">{isAr ? 'ساعات العمل' : 'Opening hours'}</h2>
+                <h2 className="mb-3 text-lg font-bold text-[var(--color-brand-espresso,#10213B)]">{isAr ? 'ساعات العمل' : 'Opening hours'}</h2>
                 <WeeklyHours hours={branch.openingHours} isAr={isAr} />
                 {note && <p className="mt-3 text-xs text-amber-800">{note}</p>}
               </section>

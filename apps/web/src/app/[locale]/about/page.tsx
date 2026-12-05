@@ -52,10 +52,10 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
         {isAr ? 'انتقل إلى المحتوى الرئيسي' : 'Skip to main content'}
       </a>
       <SiteHeader locale={typedLocale} />
-      <main id="main-content" className="min-h-screen bg-[var(--color-brand-ivory,#F5F0E8)]">
+      <main id="main-content" className="min-h-screen bg-[var(--color-brand-ivory,#FAF8F5)]">
         <div className="container mx-auto px-4 py-12">
-          <section className="rounded-md bg-[var(--color-brand-espresso,#3B1F0E)] p-8 text-white md:p-14">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--color-brand-gold,#C9A87C)]">
+          <section className="rounded-md bg-[var(--color-brand-espresso,#10213B)] p-8 text-white md:p-14">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--color-brand-gold,#C9A86C)]">
               {isAr ? 'قصتنا' : 'Our story'}
             </p>
             <h1 className="mt-3 text-4xl font-semibold md:text-5xl" style={{ color: '#fff' }}>
@@ -70,20 +70,20 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
 
           <ul role="list" className="mt-8 grid list-none gap-5 p-0 md:grid-cols-3">
             {pillars.map((p) => (
-              <li key={p.title} className="min-w-0 rounded-md border-t-[3px] border-[var(--color-brand-gold,#C9A87C)] bg-white p-6 shadow-sm">
-                <h2 className="text-2xl font-semibold text-[var(--color-brand-espresso,#3B1F0E)]">{p.title}</h2>
+              <li key={p.title} className="min-w-0 rounded-md border-t-[3px] border-[var(--color-brand-gold,#C9A86C)] bg-white p-6 shadow-sm">
+                <h2 className="text-2xl font-semibold text-[var(--color-brand-espresso,#10213B)]">{p.title}</h2>
                 <p className="mt-2 text-sm text-black/60">{p.body}</p>
               </li>
             ))}
           </ul>
 
           <section className="mt-10 rounded-md bg-white p-6 shadow-sm">
-            <h2 className="text-2xl font-semibold text-[var(--color-brand-espresso,#3B1F0E)]">
+            <h2 className="text-2xl font-semibold text-[var(--color-brand-espresso,#10213B)]">
               {isAr ? 'أين نحن' : 'Where we are'}
             </h2>
             <p className="mt-2 text-sm text-black/60">
               {isAr ? 'فروع في أبوظبي ودبي.' : 'Branches across Abu Dhabi and Dubai.'}{' '}
-              <Link href={`/${typedLocale}/locations`} className="font-semibold text-[var(--color-brand-bronze,#A0784A)] underline-offset-4 hover:underline">
+              <Link href={`/${typedLocale}/locations`} className="font-semibold text-[var(--color-brand-bronze,#9F633A)] underline-offset-4 hover:underline">
                 {isAr ? 'عرض جميع الفروع' : 'See all branches'}
               </Link>
             </p>

@@ -104,12 +104,12 @@ export function BranchTools({ isAr, slug, name, address, coords, others }: Branc
       aria-labelledby="branch-tools-h"
       className="ms-surface ms-pad"
     >
-      <h2 id="branch-tools-h" className="mb-3 text-lg font-bold text-[var(--color-brand-espresso,#3B1F0E)]">
+      <h2 id="branch-tools-h" className="mb-3 text-lg font-bold text-[var(--color-brand-espresso,#10213B)]">
         {isAr ? 'أدوات الفرع' : 'Branch tools'}
       </h2>
 
       <dl className="mb-4 grid grid-cols-2 gap-3 text-sm">
-        <div className="rounded-xl bg-[var(--color-brand-ivory,#F5F0E8)] p-3">
+        <div className="rounded-xl bg-[var(--color-brand-ivory,#FAF8F5)] p-3">
           <dt className="text-xs uppercase tracking-wide text-black/50">{isAr ? 'المسافة' : 'Distance'}</dt>
           <dd className="mt-1 font-semibold tabular-nums">
             {distance !== null
@@ -119,7 +119,7 @@ export function BranchTools({ isAr, slug, name, address, coords, others }: Branc
                 : 'Not set'}
           </dd>
         </div>
-        <div className="rounded-xl bg-[var(--color-brand-ivory,#F5F0E8)] p-3">
+        <div className="rounded-xl bg-[var(--color-brand-ivory,#FAF8F5)] p-3">
           <dt className="text-xs uppercase tracking-wide text-black/50">{isAr ? 'الهاتف' : 'Phone'}</dt>
           <dd className="mt-1 font-semibold">{isAr ? 'انظر أعلاه' : 'See above'}</dd>
         </div>
@@ -143,7 +143,7 @@ export function BranchTools({ isAr, slug, name, address, coords, others }: Branc
 
       {here && nearby.length > 0 && (
         <div className="mt-4">
-          <h3 className="mb-2 text-sm font-semibold text-[var(--color-brand-espresso,#3B1F0E)]">
+          <h3 className="mb-2 text-sm font-semibold text-[var(--color-brand-espresso,#10213B)]">
             {isAr ? 'فروع قريبة' : 'Nearby branches'}
           </h3>
           <ul role="list" className="grid gap-1">
@@ -151,7 +151,7 @@ export function BranchTools({ isAr, slug, name, address, coords, others }: Branc
               <li key={o.slug}>
                 <a
                   href={`/${isAr ? 'ar' : 'en'}/locations/${o.slug}`}
-                  className="flex justify-between gap-4 rounded px-2 py-2 text-sm no-underline hover:bg-[var(--color-brand-ivory,#F5F0E8)]"
+                  className="flex justify-between gap-4 rounded px-2 py-2 text-sm no-underline hover:bg-[var(--color-brand-ivory,#FAF8F5)]"
                 >
                   <span>{o.name}</span>
                   <span className="tabular-nums text-black/50">{formatKm(o.km, isAr)}</span>

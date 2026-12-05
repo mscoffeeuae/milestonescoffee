@@ -2,10 +2,10 @@ import QRCode from 'qrcode';
 
 /** Server-rendered QR (inline SVG) for the branch page URL; nothing leaves the server. */
 export async function BranchQr({ isAr, url, name }: { isAr: boolean; url: string; name: string }) {
-  const svg = await QRCode.toString(url, { type: 'svg', margin: 1, width: 160, color: { dark: '#3B1F0E', light: '#FFFFFF' } });
+  const svg = await QRCode.toString(url, { type: 'svg', margin: 1, width: 160, color: { dark: '#10213B', light: '#FFFFFF' } });
   return (
     <section className="ms-surface ms-pad text-center">
-      <h2 className="mb-3 text-lg font-bold text-[var(--color-brand-espresso,#3B1F0E)]">
+      <h2 className="mb-3 text-lg font-bold text-[var(--color-brand-espresso,#10213B)]">
         {isAr ? 'شارك هذا الفرع' : 'Share this branch'}
       </h2>
       <div

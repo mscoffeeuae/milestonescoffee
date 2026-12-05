@@ -176,25 +176,25 @@ export function MenuBrowser({ categories, locale }: { categories: MenuCategory[]
   return (
     <>
       {/* Sticky toolbar: search + category pills */}
-      <div className="sticky top-0 z-20 bg-[var(--color-brand-ivory,#F5F0E8)]/95 backdrop-blur border-b border-black/5 shadow-sm">
+      <div className="sticky top-0 z-20 bg-[var(--color-brand-ivory,#FAF8F5)]/95 backdrop-blur border-b border-black/5 shadow-sm">
         <div className="container mx-auto px-4 py-3 space-y-3">
           <div className="flex gap-2">
             <label className="relative min-w-0 flex-1">
               <span className="sr-only">{isAr ? 'ابحث في القائمة' : 'Search the menu'}</span>
-              <span aria-hidden className="absolute inset-y-0 start-3 flex items-center text-[var(--color-brand-bronze,#A0784A)]">⌕</span>
+              <span aria-hidden className="absolute inset-y-0 start-3 flex items-center text-[var(--color-brand-bronze,#9F633A)]">⌕</span>
               <input
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder={isAr ? 'ابحث عن مشروب أو طبق…' : 'Search drinks & dishes…'}
-                className="w-full rounded-full border border-black/10 bg-white ps-9 pe-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-brand-gold,#C9A87C)]"
+                className="w-full rounded-full border border-black/10 bg-white ps-9 pe-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-brand-gold,#C9A86C)]"
               />
             </label>
             <select
               value={sort}
               onChange={(e) => setSort(e.target.value as 'default' | 'asc' | 'desc')}
               aria-label={isAr ? 'ترتيب' : 'Sort'}
-              className="min-w-0 max-w-[9rem] shrink-0 rounded-full border border-black/10 bg-white px-3 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-brand-gold,#C9A87C)]"
+              className="min-w-0 max-w-[9rem] shrink-0 rounded-full border border-black/10 bg-white px-3 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-brand-gold,#C9A86C)]"
             >
               <option value="default">{isAr ? 'الترتيب الافتراضي' : 'Default order'}</option>
               <option value="asc">{isAr ? 'السعر: من الأقل' : 'Price: low to high'}</option>
@@ -204,11 +204,11 @@ export function MenuBrowser({ categories, locale }: { categories: MenuCategory[]
               type="button"
               onClick={() => setShowFilters((s) => !s)}
               aria-expanded={showFilters}
-              className="shrink-0 rounded-full border border-black/10 bg-white px-4 text-sm font-medium hover:border-[var(--color-brand-gold,#C9A87C)]"
+              className="shrink-0 rounded-full border border-black/10 bg-white px-4 text-sm font-medium hover:border-[var(--color-brand-gold,#C9A86C)]"
             >
               {isAr ? 'تصفية' : 'Filters'}
               {activeCount > 0 && (
-                <span className="ms-2 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[var(--color-brand-espresso,#3B1F0E)] px-1.5 text-xs text-white">
+                <span className="ms-2 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[var(--color-brand-espresso,#10213B)] px-1.5 text-xs text-white">
                   {activeCount}
                 </span>
               )}
@@ -225,8 +225,8 @@ export function MenuBrowser({ categories, locale }: { categories: MenuCategory[]
                     onClick={() => setOnlyFavs((v) => !v)}
                     className={`rounded-full px-3 py-1 text-xs border transition ${
                       onlyFavs
-                        ? 'bg-[var(--color-brand-espresso,#3B1F0E)] text-white border-[var(--color-brand-espresso,#3B1F0E)]'
-                        : 'bg-white border-black/10 hover:border-[var(--color-brand-bronze,#A0784A)]'
+                        ? 'bg-[var(--color-brand-espresso,#10213B)] text-white border-[var(--color-brand-espresso,#10213B)]'
+                        : 'bg-white border-black/10 hover:border-[var(--color-brand-bronze,#9F633A)]'
                     }`}
                   >
                     ♥ {isAr ? 'المفضلة' : 'Favourites'} ({favs.length})
@@ -277,7 +277,7 @@ export function MenuBrowser({ categories, locale }: { categories: MenuCategory[]
                 <button
                   type="button"
                   onClick={() => { setQuery(''); setDiets([]); setAvoid([]); setOnlyFavs(false); }}
-                  className="text-xs underline text-[var(--color-brand-bronze,#A0784A)]"
+                  className="text-xs underline text-[var(--color-brand-bronze,#9F633A)]"
                 >
                   {isAr ? 'مسح الكل' : 'Clear all'}
                 </button>
@@ -293,8 +293,8 @@ export function MenuBrowser({ categories, locale }: { categories: MenuCategory[]
                     href={`#${cat.slug}`}
                     data-cat-tab={cat.slug}
                     aria-current={activeCat === cat.slug ? 'true' : undefined}
-                    className={`no-underline inline-flex items-center gap-1.5 rounded-full border border-black/10 px-3.5 py-1.5 text-sm font-medium transition-colors hover:bg-[var(--color-brand-espresso,#3B1F0E)] hover:text-white ${
-                      activeCat === cat.slug ? 'bg-[var(--color-brand-espresso,#3B1F0E)] text-white' : 'bg-white text-[var(--color-brand-espresso,#3B1F0E)]'
+                    className={`no-underline inline-flex items-center gap-1.5 rounded-full border border-black/10 px-3.5 py-1.5 text-sm font-medium transition-colors hover:bg-[var(--color-brand-espresso,#10213B)] hover:text-white ${
+                      activeCat === cat.slug ? 'bg-[var(--color-brand-espresso,#10213B)] text-white' : 'bg-white text-[var(--color-brand-espresso,#10213B)]'
                     }`}
                   >
                     {isAr ? cat.nameAr : cat.nameEn}
@@ -315,8 +315,8 @@ export function MenuBrowser({ categories, locale }: { categories: MenuCategory[]
         {/* Featured strip */}
         {featured.length > 0 && activeCount === 0 && (
           <section aria-labelledby="featured-h">
-            <h2 id="featured-h" className="mb-5 flex items-center gap-2 text-2xl font-bold text-[var(--color-brand-espresso,#3B1F0E)]">
-              <span aria-hidden className="text-[var(--color-brand-gold,#C9A87C)]">★</span>
+            <h2 id="featured-h" className="mb-5 flex items-center gap-2 text-2xl font-bold text-[var(--color-brand-espresso,#10213B)]">
+              <span aria-hidden className="text-[var(--color-brand-gold,#C9A86C)]">★</span>
               {isAr ? 'مختارات مميزة' : 'Featured picks'}
             </h2>
             <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5" role="list">
@@ -330,9 +330,9 @@ export function MenuBrowser({ categories, locale }: { categories: MenuCategory[]
         {filtered.length > 0 ? (
           filtered.map((category) => (
             <section key={category._id} id={category.slug} className="scroll-mt-40" aria-labelledby={`cat-${category._id}`}>
-              <div className="mb-6 flex items-end justify-between gap-4 border-b border-[var(--color-brand-gold,#C9A87C)]/40 pb-3">
+              <div className="mb-6 flex items-end justify-between gap-4 border-b border-[var(--color-brand-gold,#C9A86C)]/40 pb-3">
                 <div>
-                  <h2 id={`cat-${category._id}`} className="text-2xl md:text-3xl font-bold text-[var(--color-brand-espresso,#3B1F0E)]">
+                  <h2 id={`cat-${category._id}`} className="text-2xl md:text-3xl font-bold text-[var(--color-brand-espresso,#10213B)]">
                     {isAr ? category.nameAr : category.nameEn}
                   </h2>
                   {(isAr ? category.descriptionAr : category.descriptionEn) && (
@@ -367,10 +367,10 @@ function ProductCard({ product: p, isAr, compact, fav, onFav }: { product: MenuP
   return (
     <li
       className={`group relative flex flex-col overflow-hidden rounded-2xl bg-white shadow-sm ring-1 transition hover:-translate-y-0.5 hover:shadow-lg ${
-        p.isFeatured ? 'ring-2 ring-[var(--color-brand-gold,#C9A87C)]' : 'ring-black/5'
+        p.isFeatured ? 'ring-2 ring-[var(--color-brand-gold,#C9A86C)]' : 'ring-black/5'
       }`}
     >
-      <div className={`relative overflow-hidden ${compact ? 'h-44' : 'h-56 sm:h-60'} bg-gradient-to-br from-[var(--color-brand-espresso,#3B1F0E)] to-[var(--color-brand-bronze,#A0784A)]`}>
+      <div className={`relative overflow-hidden ${compact ? 'h-44' : 'h-56 sm:h-60'} bg-gradient-to-br from-[var(--color-brand-espresso,#10213B)] to-[var(--color-brand-bronze,#9F633A)]`}>
         {p.productImage?.asset?.url ? (
           <CmsImage
             image={p.productImage}
@@ -379,18 +379,18 @@ function ProductCard({ product: p, isAr, compact, fav, onFav }: { product: MenuP
             className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
           />
         ) : (
-          <span aria-hidden className="absolute inset-0 flex items-center justify-center text-5xl font-serif text-[var(--color-brand-gold,#C9A87C)]/70">
+          <span aria-hidden className="absolute inset-0 flex items-center justify-center text-5xl font-serif text-[var(--color-brand-gold,#C9A86C)]/70">
             {name.charAt(0)}
           </span>
         )}
         <div className="absolute top-3 start-3 flex gap-1.5">
           {p.isFeatured && (
-            <span className="rounded-full bg-[var(--color-brand-gold,#C9A87C)] px-2.5 py-0.5 text-xs font-semibold text-[var(--color-brand-espresso,#3B1F0E)] shadow">
+            <span className="rounded-full bg-[var(--color-brand-gold,#C9A86C)] px-2.5 py-0.5 text-xs font-semibold text-[var(--color-brand-espresso,#10213B)] shadow">
               ★ {isAr ? 'مميز' : 'Featured'}
             </span>
           )}
           {p.isNew && (
-            <span className="rounded-full bg-[var(--color-brand-espresso,#3B1F0E)] px-2.5 py-0.5 text-xs font-semibold text-white shadow">
+            <span className="rounded-full bg-[var(--color-brand-espresso,#10213B)] px-2.5 py-0.5 text-xs font-semibold text-white shadow">
               {isAr ? 'جديد' : 'New'}
             </span>
           )}
@@ -406,14 +406,14 @@ function ProductCard({ product: p, isAr, compact, fav, onFav }: { product: MenuP
           <span aria-hidden>{fav ? '♥' : '♡'}</span>
         </button>
         {p.displayPriceAed != null && (
-          <span className="absolute bottom-3 end-3 rounded-full bg-white/95 px-3 py-1 text-sm font-bold text-[var(--color-brand-espresso,#3B1F0E)] shadow">
+          <span className="absolute bottom-3 end-3 rounded-full bg-white/95 px-3 py-1 text-sm font-bold text-[var(--color-brand-espresso,#10213B)] shadow">
             {isAr ? `${p.displayPriceAed} د.إ` : `AED ${p.displayPriceAed}`}
           </span>
         )}
       </div>
 
       <div className="flex flex-1 flex-col p-4">
-        <h3 className="font-semibold text-lg text-[var(--color-brand-espresso,#3B1F0E)]">{name}</h3>
+        <h3 className="font-semibold text-lg text-[var(--color-brand-espresso,#10213B)]">{name}</h3>
         {!isAr && p.nameAr && <p className="text-sm text-black/40" dir="rtl" lang="ar">{p.nameAr}</p>}
         {desc && !compact && <p className="mt-2 text-sm text-black/60 line-clamp-2">{desc}</p>}
 

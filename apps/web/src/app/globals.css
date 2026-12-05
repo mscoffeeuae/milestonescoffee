@@ -17,26 +17,28 @@
 
 :root {
   /* Brand palette — PLACEHOLDER until brand kit supplied */
-  --color-brand-espresso:   #3B1F0E;   /* ⚠ placeholder */
-  --color-brand-ivory:      #F5F0E8;   /* ⚠ placeholder */
-  --color-brand-bronze:     #A0784A;   /* ⚠ placeholder */
-  --color-brand-bronze-light: #C9A87C; /* ⚠ placeholder */
+  --color-brand-espresso:   #10213B;   /* brand navy — company profile */
+  --color-brand-ivory:      #FAF8F5;   /* brand cream — company profile */
+  --color-brand-bronze:     #9F633A;   /* brand copper — company profile */
+  --color-brand-bronze-light: #C9A86C; /* brand gold — company profile */
+  --color-brand-sand:       #E5DBD0;   /* brand sand — company profile */
 
   /* Semantic surface tokens */
-  --color-bg-base:          var(--color-brand-ivory);
-  --color-bg-elevated:      #FFFFFF;
-  --color-bg-muted:         #EDE8DF;
+  --color-bg-base:          #FFFFFF;
+  --color-bg-elevated:      var(--color-brand-ivory);
+  --color-bg-muted:         #F0EAE4;
 
   /* Text */
-  --color-text-primary:     var(--color-brand-espresso);
-  --color-text-secondary:   #6B4F3A;
-  --color-text-muted:       #9B8678;
+  --color-text-primary:     #332B28;
+  --color-text-heading:     var(--color-brand-espresso);
+  --color-text-secondary:   #5E554F;
+  --color-text-muted:       #9B938C;
   --color-text-on-dark:     var(--color-brand-ivory);
 
   /* Interactive */
   --color-interactive:      var(--color-brand-bronze);
-  --color-interactive-hover:#8C6540;
-  --color-interactive-focus:#6B4D2E;
+  --color-interactive-hover:#84512F;
+  --color-interactive-focus:#6B4126;
 
   /* Status */
   --color-success:          #2D7A4A;
@@ -45,8 +47,8 @@
   --color-info:             #1A5F8A;
 
   /* Border */
-  --color-border:           #D4C9BB;
-  --color-border-strong:    #A89882;
+  --color-border:           var(--color-brand-sand);
+  --color-border-strong:    #9B938C;
 
   /* Focus ring */
   --color-focus-ring:       var(--color-brand-bronze);
@@ -61,8 +63,8 @@
   --spacing-3xl:  4rem;      /* 64px */
 
   /* Typography — PLACEHOLDER until brand fonts approved */
-  --font-heading: system-ui, sans-serif;  /* ⚠ replace with brand heading font */
-  --font-body:    system-ui, sans-serif;  /* ⚠ replace with brand body font */
+  --font-heading: var(--font-montserrat), system-ui, sans-serif;  /* brand font — company profile */
+  --font-body:    var(--font-montserrat), system-ui, sans-serif;
   --font-mono:    ui-monospace, monospace;
 
   /* Radius */
@@ -196,7 +198,7 @@ h1, h2, h3, h4, h5, h6 {
   font-family: var(--font-heading);
   font-weight: 700;
   line-height: 1.2;
-  color: var(--color-text-primary);
+  color: var(--color-text-heading);
 }
 
 p {

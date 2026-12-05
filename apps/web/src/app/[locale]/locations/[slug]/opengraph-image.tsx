@@ -41,13 +41,13 @@ export default async function Image({ params }: { params: Promise<{ locale: stri
           flexDirection: 'column',
           justifyContent: 'center',
           padding: 80,
-          background: '#3B1F0E',
-          color: '#F5F0E8',
+          background: '#10213B',
+          color: '#FAF8F5',
         }}
       >
-        <div style={{ fontSize: 32, color: '#C9A87C', letterSpacing: 4 }}>MILESTONES COFFEE</div>
+        <div style={{ fontSize: 32, color: '#C9A86C', letterSpacing: 4 }}>MILESTONES COFFEE</div>
         <div style={{ fontSize: 76, fontWeight: 700, marginTop: 24, lineHeight: 1.1 }}>{name}</div>
-        {area && <div style={{ fontSize: 36, marginTop: 24, color: '#C9A87C' }}>{`${area}, UAE`}</div>}
+        {area && <div style={{ fontSize: 36, marginTop: 24, color: '#C9A86C' }}>{`${area}, UAE`}</div>}
       </div>
     ),
     size,

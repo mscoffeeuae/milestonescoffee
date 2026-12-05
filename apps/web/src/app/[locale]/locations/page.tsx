@@ -48,16 +48,16 @@ export default async function LocationsPage({
   return (
     <>
       <SiteHeader locale={typedLocale} />
-      <main id="main-content" className="min-h-screen bg-[var(--color-brand-ivory,#F5F0E8)]">
-        <section className="relative overflow-hidden bg-[var(--color-brand-espresso,#3B1F0E)] text-white">
+      <main id="main-content" className="min-h-screen bg-[var(--color-brand-ivory,#FAF8F5)]">
+        <section className="relative overflow-hidden bg-[var(--color-brand-espresso,#10213B)] text-white">
           <div
             aria-hidden
             className="absolute inset-0 opacity-20"
-            style={{ backgroundImage: 'radial-gradient(circle at 80% 20%, #C9A87C 0, transparent 40%), radial-gradient(circle at 10% 90%, #A0784A 0, transparent 35%)' }}
+            style={{ backgroundImage: 'radial-gradient(circle at 80% 20%, #C9A86C 0, transparent 40%), radial-gradient(circle at 10% 90%, #9F633A 0, transparent 35%)' }}
           />
           <div aria-hidden className="absolute inset-0" style={{ backgroundImage: BEAN_BG }} />
           <div className="container relative mx-auto px-4 py-16 md:py-20">
-            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-[var(--color-brand-gold,#C9A87C)]">
+            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-[var(--color-brand-gold,#C9A86C)]">
               Milestones Coffee
             </p>
             <h1 className="mt-2 text-4xl md:text-5xl font-bold" style={{ color: '#fff' }}>
@@ -67,16 +67,16 @@ export default async function LocationsPage({
             <dl className="mt-8 flex flex-wrap gap-8">
               <div>
                 <dt className="text-xs uppercase tracking-wide text-white/60">{isAr ? 'الفروع' : 'Branches'}</dt>
-                <dd className="text-3xl font-bold text-[var(--color-brand-gold,#C9A87C)]">{branches.length}</dd>
+                <dd className="text-3xl font-bold text-[var(--color-brand-gold,#C9A86C)]">{branches.length}</dd>
               </div>
               <div>
                 <dt className="text-xs uppercase tracking-wide text-white/60">{isAr ? 'الإمارات' : 'Emirates'}</dt>
-                <dd className="text-3xl font-bold text-[var(--color-brand-gold,#C9A87C)]">{emirates}</dd>
+                <dd className="text-3xl font-bold text-[var(--color-brand-gold,#C9A86C)]">{emirates}</dd>
               </div>
               {services > 0 && (
                 <div>
                   <dt className="text-xs uppercase tracking-wide text-white/60">{isAr ? 'الخدمات' : 'Services'}</dt>
-                  <dd className="text-3xl font-bold text-[var(--color-brand-gold,#C9A87C)]">{services}</dd>
+                  <dd className="text-3xl font-bold text-[var(--color-brand-gold,#C9A86C)]">{services}</dd>
                 </div>
               )}
             </dl>

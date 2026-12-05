@@ -82,7 +82,7 @@ export function BranchStatus({ hours, isAr }: { hours: OpeningHours | null; isAr
       : isAr ? 'مغلق اليوم' : 'Closed today';
 
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-full bg-white/95 px-2.5 py-1 text-xs font-semibold text-[var(--color-brand-espresso,#3B1F0E)] shadow">
+    <span className="inline-flex items-center gap-1.5 rounded-full bg-white/95 px-2.5 py-1 text-xs font-semibold text-[var(--color-brand-espresso,#10213B)] shadow">
       <span className={`relative flex h-2 w-2`}>
         {open && <span className={`absolute inline-flex h-full w-full animate-ping rounded-full ${color} opacity-75`} />}
         <span className={`relative inline-flex h-2 w-2 rounded-full ${color}`} />
@@ -111,11 +111,11 @@ export function WeeklyHours({ hours, isAr }: { hours: OpeningHours; isAr: boolea
             <tr
               key={d}
               aria-current={d === today ? 'date' : undefined}
-              className={d === today ? 'bg-[var(--color-brand-ivory,#F5F0E8)] font-semibold text-[var(--color-brand-espresso,#3B1F0E)]' : 'text-black/60'}
+              className={d === today ? 'bg-[var(--color-brand-ivory,#FAF8F5)] font-semibold text-[var(--color-brand-espresso,#10213B)]' : 'text-black/60'}
             >
               <th scope="row" className="rounded-s-lg px-3 py-1.5 text-start font-[inherit]">
                 {label}
-                {d === today && <span className="ms-2 text-xs font-bold text-[var(--color-brand-bronze,#A0784A)]">{isAr ? '· اليوم' : '· Today'}</span>}
+                {d === today && <span className="ms-2 text-xs font-bold text-[var(--color-brand-bronze,#9F633A)]">{isAr ? '· اليوم' : '· Today'}</span>}
               </th>
               <td className="rounded-e-lg px-3 py-1.5 text-end tabular-nums" dir="ltr">{val}</td>
             </tr>

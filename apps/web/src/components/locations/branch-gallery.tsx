@@ -18,7 +18,7 @@ export function BranchGallery({ isAr, name, images }: BranchGalleryProps) {
       <div
         role="img"
         aria-label={isAr ? `صور ${name} قريباً` : `Photos of ${name} coming soon`}
-        className="flex h-56 w-full flex-col items-center justify-center gap-2 rounded-2xl bg-[var(--color-brand-espresso,#3B1F0E)]/5 text-[var(--color-brand-espresso,#3B1F0E)]/60 ring-1 ring-black/5 md:h-72"
+        className="flex h-56 w-full flex-col items-center justify-center gap-2 rounded-2xl bg-[var(--color-brand-espresso,#10213B)]/5 text-[var(--color-brand-espresso,#10213B)]/60 ring-1 ring-black/5 md:h-72"
       >
         <svg aria-hidden width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
           <path d="M4 8h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V8Z" />

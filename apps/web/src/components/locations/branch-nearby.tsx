@@ -12,7 +12,7 @@ export function BranchNearby({ isAr, locale, items }: { isAr: boolean; locale: s
   if (items.length === 0) return null;
   return (
     <section aria-labelledby="nearby-h">
-      <h2 id="nearby-h" className="mb-4 text-xl font-bold text-[var(--color-brand-espresso,#3B1F0E)]">
+      <h2 id="nearby-h" className="mb-4 text-xl font-bold text-[var(--color-brand-espresso,#10213B)]">
         {isAr ? 'فروع أخرى قريبة' : 'Other branches nearby'}
       </h2>
       <ul role="list" className="grid gap-3 sm:grid-cols-3">
@@ -20,11 +20,11 @@ export function BranchNearby({ isAr, locale, items }: { isAr: boolean; locale: s
           <li key={b.slug}>
             <Link
               href={`/${locale}/locations/${b.slug}`}
-              className="ms-surface ms-pad block h-full no-underline transition hover:border-[var(--color-brand-bronze-light,#C9A87C)]"
+              className="ms-surface ms-pad block h-full no-underline transition hover:border-[var(--color-brand-bronze-light,#C9A86C)]"
             >
-              <span className="block font-semibold text-[var(--color-brand-espresso,#3B1F0E)]">{b.name}</span>
+              <span className="block font-semibold text-[var(--color-brand-espresso,#10213B)]">{b.name}</span>
               <span className="mt-1 block text-xs text-black/50">{b.area}</span>
-              <span className="mt-2 block text-sm tabular-nums text-[var(--color-brand-bronze,#A0784A)]">
+              <span className="mt-2 block text-sm tabular-nums text-[var(--color-brand-bronze,#9F633A)]">
                 {formatKm(b.km, isAr)} {isAr ? 'من هذا الفرع' : 'from here'}
               </span>
             </Link>

@@ -98,7 +98,7 @@ function BranchMap({
           if (!b.coordinates) continue;
           const icon = L.divIcon({
             className: '',
-            html: '<div style="width:26px;height:26px;border-radius:9999px;background:#3B1F0E;border:3px solid #C9A87C;box-shadow:0 2px 6px rgba(0,0,0,.3)"></div>',
+            html: '<div style="width:26px;height:26px;border-radius:9999px;background:#10213B;border:3px solid #C9A86C;box-shadow:0 2px 6px rgba(0,0,0,.3)"></div>',
             iconSize: [26, 26],
             iconAnchor: [13, 13],
           });
@@ -213,17 +213,17 @@ export function BranchesExplorer({ branches, locale }: { branches: ExplorerBranc
   return (
     <div className="space-y-10">
       {/* Toolbar */}
-      <div className="sticky top-0 z-20 -mx-4 border-b border-black/5 bg-[var(--color-brand-ivory,#F5F0E8)]/95 px-4 py-3 shadow-sm backdrop-blur">
+      <div className="sticky top-0 z-20 -mx-4 border-b border-black/5 bg-[var(--color-brand-ivory,#FAF8F5)]/95 px-4 py-3 shadow-sm backdrop-blur">
         <div className="container mx-auto flex flex-col gap-3 md:flex-row md:items-center">
           <label className="relative flex-1">
             <span className="sr-only">{isAr ? 'ابحث عن فرع' : 'Search branches'}</span>
-            <span aria-hidden className="absolute inset-y-0 start-3 flex items-center text-[var(--color-brand-bronze,#A0784A)]">⌕</span>
+            <span aria-hidden className="absolute inset-y-0 start-3 flex items-center text-[var(--color-brand-bronze,#9F633A)]">⌕</span>
             <input
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={isAr ? 'ابحث باسم الفرع أو العنوان…' : 'Search by name or address…'}
-              className="w-full rounded-full border border-black/10 bg-white ps-9 pe-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-brand-gold,#C9A87C)]"
+              className="w-full rounded-full border border-black/10 bg-white ps-9 pe-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-brand-gold,#C9A86C)]"
             />
           </label>
           <div className="flex flex-wrap gap-2">
@@ -241,7 +241,7 @@ export function BranchesExplorer({ branches, locale }: { branches: ExplorerBranc
               type="button"
               onClick={findNearest}
               disabled={locating}
-              className="rounded-full bg-[var(--color-brand-espresso,#3B1F0E)] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[var(--color-brand-bronze,#A0784A)] disabled:opacity-60"
+              className="rounded-full bg-[var(--color-brand-espresso,#10213B)] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[var(--color-brand-bronze,#9F633A)] disabled:opacity-60"
             >
               {locating ? (isAr ? 'جارٍ التحديد…' : 'Locating…') : user ? (isAr ? 'تحديث الأقرب' : 'Refresh nearest') : (isAr ? 'أقرب فرع إليّ' : 'Find nearest')}
             </button>
@@ -257,7 +257,7 @@ export function BranchesExplorer({ branches, locale }: { branches: ExplorerBranc
       {/* Nearest strip */}
       {nearest.length > 0 && (
         <section aria-labelledby="near-h" className="ms-surface ms-pad">
-          <h2 id="near-h" className="mb-4 text-xl font-bold text-[var(--color-brand-espresso,#3B1F0E)]">
+          <h2 id="near-h" className="mb-4 text-xl font-bold text-[var(--color-brand-espresso,#10213B)]">
             {isAr ? 'أقرب ٣ فروع إليك' : 'Your 3 nearest branches'}
           </h2>
           <ol className="grid gap-3 md:grid-cols-3" role="list">
@@ -266,11 +266,11 @@ export function BranchesExplorer({ branches, locale }: { branches: ExplorerBranc
                 <button
                   type="button"
                   onClick={() => onPick(b.slug)}
-                  className="flex w-full items-center gap-3 rounded-xl bg-[var(--color-brand-ivory,#F5F0E8)] p-3 text-start transition hover:ring-2 hover:ring-[var(--color-brand-gold,#C9A87C)]"
+                  className="flex w-full items-center gap-3 rounded-xl bg-[var(--color-brand-ivory,#FAF8F5)] p-3 text-start transition hover:ring-2 hover:ring-[var(--color-brand-gold,#C9A86C)]"
                 >
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--color-brand-espresso,#3B1F0E)] text-sm font-bold text-white">{i + 1}</span>
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--color-brand-espresso,#10213B)] text-sm font-bold text-white">{i + 1}</span>
                   <span className="min-w-0">
-                    <span className="block truncate font-semibold text-[var(--color-brand-espresso,#3B1F0E)]">{isAr ? b.nameAr : b.nameEn}</span>
+                    <span className="block truncate font-semibold text-[var(--color-brand-espresso,#10213B)]">{isAr ? b.nameAr : b.nameEn}</span>
                     <span className="text-xs text-black/60">{fmtKm(b.km!)}</span>
                   </span>
                 </button>
@@ -287,8 +287,8 @@ export function BranchesExplorer({ branches, locale }: { branches: ExplorerBranc
       {groups.length > 0 ? (
         groups.map(([emirate, list]) => (
           <section key={emirate} id={`emirate-${emirate}`} className="scroll-mt-40" aria-labelledby={`h-${emirate}`}>
-            <div className="mb-6 flex items-end justify-between border-b border-[var(--color-brand-gold,#C9A87C)]/40 pb-3">
-              <h2 id={`h-${emirate}`} className="text-2xl md:text-3xl font-bold text-[var(--color-brand-espresso,#3B1F0E)]">
+            <div className="mb-6 flex items-end justify-between border-b border-[var(--color-brand-gold,#C9A86C)]/40 pb-3">
+              <h2 id={`h-${emirate}`} className="text-2xl md:text-3xl font-bold text-[var(--color-brand-espresso,#10213B)]">
                 {EMIRATE_LABELS[emirate]?.[isAr ? 1 : 0] ?? emirate}
               </h2>
               <span className="text-sm text-black/40">
@@ -307,20 +307,20 @@ export function BranchesExplorer({ branches, locale }: { branches: ExplorerBranc
                     id={`b-${b.slug}`}
                     className="group flex scroll-mt-40 flex-col ms-surface overflow-hidden transition hover:-translate-y-0.5 hover:shadow-lg"
                   >
-                    <div className="relative h-36 overflow-hidden bg-gradient-to-br from-[var(--color-brand-espresso,#3B1F0E)] to-[var(--color-brand-bronze,#A0784A)]">
-                      <span aria-hidden className="absolute inset-0 flex items-center justify-center text-5xl text-[var(--color-brand-gold,#C9A87C)]/60">☕</span>
+                    <div className="relative h-36 overflow-hidden bg-gradient-to-br from-[var(--color-brand-espresso,#10213B)] to-[var(--color-brand-bronze,#9F633A)]">
+                      <span aria-hidden className="absolute inset-0 flex items-center justify-center text-5xl text-[var(--color-brand-gold,#C9A86C)]/60">☕</span>
                       <div className="absolute start-3 top-3">
                         <BranchStatus hours={b.openingHours} isAr={isAr} />
                       </div>
                       {b.km != null && (
-                        <span className="absolute end-3 top-3 rounded-full bg-white/95 px-2.5 py-1 text-xs font-semibold text-[var(--color-brand-espresso,#3B1F0E)] shadow">
+                        <span className="absolute end-3 top-3 rounded-full bg-white/95 px-2.5 py-1 text-xs font-semibold text-[var(--color-brand-espresso,#10213B)] shadow">
                           {fmtKm(b.km)}
                         </span>
                       )}
                     </div>
 
                     <div className="ms-pad flex flex-1 flex-col">
-                      <h3 className="text-lg font-semibold text-[var(--color-brand-espresso,#3B1F0E)]">
+                      <h3 className="text-lg font-semibold text-[var(--color-brand-espresso,#10213B)]">
                         <Link href={`/${locale}/locations/${b.slug}`} className="no-underline hover:underline">
                           {name}
                         </Link>
@@ -336,7 +336,7 @@ export function BranchesExplorer({ branches, locale }: { branches: ExplorerBranc
                       {b.services && b.services.length > 0 && (
                         <ul className="mt-4 flex flex-wrap gap-1.5" role="list" aria-label={isAr ? 'الخدمات' : 'Services'}>
                           {b.services.map((s) => (
-                            <li key={s} className="rounded-full bg-[var(--color-brand-ivory,#F5F0E8)] px-2.5 py-0.5 text-xs text-[var(--color-brand-espresso,#3B1F0E)] ring-1 ring-[var(--color-brand-gold,#C9A87C)]/40">
+                            <li key={s} className="rounded-full bg-[var(--color-brand-ivory,#FAF8F5)] px-2.5 py-0.5 text-xs text-[var(--color-brand-espresso,#10213B)] ring-1 ring-[var(--color-brand-gold,#C9A86C)]/40">
                               {s}
                             </li>
                           ))}
@@ -345,7 +345,7 @@ export function BranchesExplorer({ branches, locale }: { branches: ExplorerBranc
 
                       {b.openingHours && (
                         <details className="mt-4 rounded-lg bg-black/[0.02] px-3 py-2 ring-1 ring-black/5">
-                          <summary className="cursor-pointer text-sm font-medium text-[var(--color-brand-espresso,#3B1F0E)]">
+                          <summary className="cursor-pointer text-sm font-medium text-[var(--color-brand-espresso,#10213B)]">
                             {isAr ? 'ساعات العمل' : 'Opening hours'}
                           </summary>
                           <div className="mt-2">
@@ -378,7 +378,7 @@ export function BranchesExplorer({ branches, locale }: { branches: ExplorerBranc
                           <button
                             type="button"
                             onClick={() => copyAddress(b)}
-                            className="rounded-full border border-black/10 px-3 py-2 text-xs font-medium text-black/60 transition hover:border-[var(--color-brand-gold,#C9A87C)]"
+                            className="rounded-full border border-black/10 px-3 py-2 text-xs font-medium text-black/60 transition hover:border-[var(--color-brand-gold,#C9A86C)]"
                           >
                             {copied === b.slug ? (isAr ? 'تم النسخ ✓' : 'Copied ✓') : (isAr ? 'نسخ العنوان' : 'Copy address')}
                           </button>
