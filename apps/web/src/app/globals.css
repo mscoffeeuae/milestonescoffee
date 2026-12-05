@@ -92,6 +92,14 @@
   --z-toast:   300;
 }
 
+
+/* Montserrat's next/font variable is set on <body>, so resolve font tokens there */
+body {
+  --font-heading: var(--font-montserrat), system-ui, sans-serif;
+  --font-body:    var(--font-montserrat), system-ui, sans-serif;
+  font-family: var(--font-body);
+}
+
 /* ─── Base reset and global styles ────────────────────────────────────────── */
 
 *, *::before, *::after {
