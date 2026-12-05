@@ -563,8 +563,10 @@ function ProductCard({
             className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
           />
         ) : (
-          <span aria-hidden className="absolute inset-0 flex items-center justify-center text-5xl font-serif text-[var(--color-brand-gold,#C9A86C)]/70">
-            {name.charAt(0)}
+<span aria-hidden className="absolute inset-0 flex items-center justify-center p-6 text-center">
+            <span className="line-clamp-3 font-[family-name:var(--font-heading)] text-2xl font-bold uppercase leading-tight tracking-[0.08em] text-[var(--color-brand-gold,#C9A86C)]">
+              {name}
+            </span>
           </span>
         )}
         <div className="absolute top-3 start-3 flex gap-1.5">
@@ -597,7 +599,7 @@ function ProductCard({
           <button
             type="button"
             onClick={() => onOpen(p)}
-            className="text-start after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:after:rounded-2xl focus-visible:after:ring-2 focus-visible:after:ring-[var(--color-focus-ring)]"
+            className="m-0 cursor-pointer border-0 bg-transparent p-0 text-start [color:inherit] [font:inherit] after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:after:rounded-2xl focus-visible:after:ring-2 focus-visible:after:ring-[var(--color-focus-ring)]"
           >
             {name}
           </button>

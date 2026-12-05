@@ -104,6 +104,8 @@ body {
 ::view-transition-group(ms-item-media) { animation-duration: 320ms; animation-timing-function: cubic-bezier(.2,.8,.2,1); }
 @media (prefers-reduced-motion: reduce) { ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } }
 
+button, input, select, textarea { font-family: inherit; }
+
 /* ─── Base reset and global styles ────────────────────────────────────────── */
 
 *, *::before, *::after {

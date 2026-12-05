@@ -46,8 +46,10 @@ export function ItemSheet({
           {item.productImage?.asset?.url ? (
             <CmsImage image={item.productImage} alt={name} sizes="640px" className="h-full w-full object-cover" />
           ) : (
-            <span aria-hidden className="absolute inset-0 flex items-center justify-center text-7xl font-serif text-[var(--color-brand-gold,#C9A86C)]/70">
-              {name.charAt(0)}
+            <span aria-hidden className="absolute inset-0 flex items-center justify-center p-8 text-center">
+              <span className="line-clamp-3 font-[family-name:var(--font-heading)] text-3xl font-bold uppercase leading-tight tracking-[0.08em] text-[var(--color-brand-gold,#C9A86C)] sm:text-4xl">
+                {name}
+              </span>
             </span>
           )}
           <button
