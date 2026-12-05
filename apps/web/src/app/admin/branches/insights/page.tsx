@@ -15,10 +15,11 @@ export default async function BranchInsightsPage({ searchParams }: { searchParam
   const { lang, t } = await getT();
   const [{ rows, configured }, snap] = await Promise.all([clickTotals(days), getSnapshot({ includeHidden: true })]);
   const names = new Map(snap.branches.map((b) => [b.slug, lang === 'ar' && b.nameAr ? b.nameAr : b.nameEn]));
+  names.set('all', t('qrAnyBranch'));
   const sum = Object.fromEntries(CLICK_KINDS.map((k) => [k, rows.reduce((n, r) => n + r.counts[k], 0)])) as Record<string, number>;
   const total = rows.reduce((n, r) => n + r.total, 0);
   const label: Record<string, string> = {
-    directions: t('kDirections'), call: t('kCall'), whatsapp: 'WhatsApp', talabat: 'Talabat', deliveroo: 'Deliveroo', careem: 'Careem',
+    directions: t('kDirections'), call: t('kCall'), whatsapp: 'WhatsApp', talabat: 'Talabat', deliveroo: 'Deliveroo', careem: 'Careem', qr: t('kQr'),
   };
 
   return (
@@ -43,7 +44,7 @@ export default async function BranchInsightsPage({ searchParams }: { searchParam
       <p className="text-sm text-[var(--color-text-secondary)]">{t('branchInsightsHelp')}</p>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {[['total', total] as const, ['directions', sum['directions']] as const, ['call', sum['call']] as const, ['whatsapp', sum['whatsapp']] as const].map(([k, n]) => (
+        {[['total', total] as const, ['directions', sum['directions']] as const, ['call', sum['call']] as const, ['qr', sum['qr']] as const].map(([k, n]) => (
           <Card key={k}>
             <p className="text-xs text-[var(--color-text-muted)]">{k === 'total' ? t('kTotal') : label[k]}</p>
             <p className="text-2xl font-semibold">{(n ?? 0).toLocaleString()}</p>

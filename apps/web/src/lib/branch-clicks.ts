@@ -6,7 +6,9 @@ import { BRANCHES_FALLBACK } from './branches-fallback';
  * document per UAE day: { _type: 'branchClickDay', date, counts: { b_<slug>__<kind>: n } }.
  * Server-only.
  */
-export const CLICK_KINDS = ['directions', 'call', 'whatsapp', 'talabat', 'deliveroo', 'careem'] as const;
+export const CLICK_KINDS = ['directions', 'call', 'whatsapp', 'talabat', 'deliveroo', 'careem', 'qr'] as const;
+/** Pseudo-branch for menu QR codes printed without a branch. */
+export const ALL_BRANCHES = 'all';
 export type ClickKind = (typeof CLICK_KINDS)[number];
 
 const SLUG_RE = /^[a-z0-9-]{1,80}$/;
@@ -35,7 +37,8 @@ async function knownSlugs(): Promise<Set<string>> {
 
 export async function recordClick(slug: string, kind: string): Promise<boolean> {
   if (!SLUG_RE.test(slug) || !(CLICK_KINDS as readonly string[]).includes(kind)) return false;
-  if (!(await knownSlugs()).has(slug)) return false;
+  const general = slug === ALL_BRANCHES && kind === 'qr';
+  if (!general && !(await knownSlugs()).has(slug)) return false;
   const c = writeClient();
   if (!c) return false;
   const date = uaeDate();

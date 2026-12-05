@@ -9,6 +9,11 @@ import { SiteFooter } from '@/components/layout/site-footer';
 import { MenuBrowser, type MenuCategory } from '@/components/menu/menu-browser';
 import { DEMO_MENU, IS_DEV_PREVIEW } from '@/lib/demo-data';
 import { kcal } from '@/lib/menu-meta';
+import { headers } from 'next/headers';
+import QRCode from 'qrcode';
+import { BRANCHES_FALLBACK } from '@/lib/branches-fallback';
+import { ALL_BRANCHES, recordClick } from '@/lib/branch-clicks';
+import { SLUG_RE, TABLE_RE } from '@/lib/menu-qr';
 
 export const dynamic = 'force-dynamic';
 
@@ -30,10 +35,13 @@ export async function generateMetadata({
 
 export default async function MenuPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ locale: string }>;
+  searchParams: Promise<{ src?: string; b?: string; t?: string }>;
 }) {
   const { locale } = await params;
+  const sp = await searchParams;
   if (!SUPPORTED_LOCALES.includes(locale as Locale)) notFound();
 
   const typedLocale = locale as Locale;
@@ -46,6 +54,27 @@ export default async function MenuPage({
   const itemCount = categories.reduce((n, c) => n + c.products.length, 0);
   const newCount = categories.reduce((n, c) => n + c.products.filter((p) => p.isNew).length, 0);
   const hasCalories = categories.some((c) => c.products.some((p) => kcal(p.calories) != null));
+
+  // Arrived from a printed menu QR code: welcome banner + scan count (never blocks the page).
+  const fromQr = sp.src === 'qr';
+  const qrSlug = fromQr && sp.b && SLUG_RE.test(sp.b) ? sp.b : null;
+  const qrTable = fromQr && sp.t && TABLE_RE.test(sp.t) ? sp.t : null;
+  let qrBranch: { name: string; slug: string } | null = null;
+  if (qrSlug) {
+    const b =
+      (await sanityFetch<{ nameEn: string; nameAr: string; slug: string }>(
+        `*[_type == "branch" && slug.current == $slug && isActive == true][0]{nameEn, nameAr, "slug": slug.current}`,
+        { slug: qrSlug },
+      )) ?? BRANCHES_FALLBACK.find((x) => x.slug === qrSlug) ?? null;
+    if (b) qrBranch = { name: (isAr && b.nameAr) || b.nameEn, slug: b.slug };
+  }
+  if (fromQr) await recordClick(qrBranch?.slug ?? ALL_BRANCHES, 'qr').catch(() => false);
+
+  // Desktop visitors: scan to continue on a phone.
+  const h = await headers();
+  const host = h.get('x-forwarded-host') ?? h.get('host') ?? 'milestones.click';
+  const menuUrl = `${h.get('x-forwarded-proto') ?? (host.startsWith('localhost') ? 'http' : 'https')}://${host}/${typedLocale}/menu`;
+  const phoneQr = await QRCode.toString(menuUrl, { type: 'svg', margin: 1, width: 132, color: { dark: '#10213B', light: '#FFFFFF' } });
 
   // schema.org Menu > MenuSection > MenuItem, names in the page language. Never emitted for dev demo data.
   const DIETS: Record<string, string> = {
@@ -110,7 +139,8 @@ export default async function MenuPage({
             style={{ backgroundImage: 'radial-gradient(circle at 20% 30%, #C9A86C 0, transparent 40%), radial-gradient(circle at 85% 70%, #9F633A 0, transparent 35%)' }}
           />
           <div aria-hidden className="absolute inset-0" style={{ backgroundImage: "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='64' height='64'><ellipse cx='32' cy='32' rx='5' ry='8' transform='rotate(35 32 32)' fill='%23C9A87C' fill-opacity='0.12'/></svg>\")" }} />
-          <div className="container relative mx-auto px-4 py-16 md:py-20">
+          <div className="container relative mx-auto flex items-center justify-between gap-8 px-4 py-16 md:py-20">
+            <div>
             <p className="text-sm font-semibold uppercase tracking-[0.2em] text-[var(--color-brand-gold,#C9A86C)]">
               Milestones Coffee
             </p>
@@ -136,8 +166,40 @@ export default async function MenuPage({
                 )}
               </dl>
             )}
+            </div>
+            <figure className="hidden shrink-0 rounded-2xl bg-white p-3 text-center shadow-xl lg:block">
+              <div
+                role="img"
+                aria-label={isAr ? 'رمز QR لفتح القائمة على هاتفك' : 'QR code to open this menu on your phone'}
+                className="h-[132px] w-[132px]"
+                dangerouslySetInnerHTML={{ __html: phoneQr }}
+              />
+              <figcaption className="mt-2 max-w-[132px] text-xs font-semibold text-[var(--color-brand-espresso,#10213B)]">
+                {isAr ? 'امسح لفتح القائمة على هاتفك' : 'Scan to open on your phone'}
+              </figcaption>
+            </figure>
           </div>
         </section>
+
+        {fromQr && (qrBranch || qrTable) && (
+          <div role="status" className="border-b border-[var(--color-brand-sand,#E5DBD0)] bg-white">
+            <div className="container mx-auto flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm">
+              <p className="font-semibold text-[var(--color-brand-espresso,#10213B)]">
+                ☕ {isAr ? 'أهلاً بك في' : 'Welcome to'} {qrBranch?.name ?? 'Milestones Coffee'}
+                {qrTable && (
+                  <span className="ms-2 rounded-full bg-[var(--color-brand-espresso,#10213B)] px-2.5 py-0.5 text-xs text-white">
+                    {isAr ? `طاولة ${qrTable}` : `Table ${qrTable}`}
+                  </span>
+                )}
+              </p>
+              {qrBranch && (
+                <a href={`/${typedLocale}/locations/${qrBranch.slug}`} className="text-xs font-semibold text-[var(--color-brand-bronze,#9F633A)] no-underline hover:underline">
+                  {isAr ? 'ساعات العمل والموقع' : 'Hours & location'} →
+                </a>
+              )}
+            </div>
+          </div>
+        )}
 
         {categories.length > 0 ? (
           <MenuBrowser categories={categories} locale={typedLocale as 'en' | 'ar'} />

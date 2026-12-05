@@ -56,6 +56,7 @@ export default async function AdminMenuPage({
         <a href="/admin/menu/export?format=csv" className={smallBtn}>{t('exportCsv')}</a>
         <a href="/admin/menu/export?format=xlsx" className={smallBtn}>{t('exportXlsx')}</a>
         <Link href="/admin/menu/import" className={smallBtn}>{t('importMenu')}</Link>
+        <Link href="/admin/menu/qr" className={smallBtn}>▦ {t('menuQr')}</Link>
       </div>
       <ReoptimiseButton
         labels={{ button: t('reoptimise'), help: t('reoptimiseHelp'), working: t('reoptimising'), done: t('reoptimiseDone'), skipped: t('skipped'), failed: t('failed') }}

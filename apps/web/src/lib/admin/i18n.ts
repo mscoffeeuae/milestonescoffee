@@ -268,6 +268,23 @@ const dict = {
   orderOnlineHint: { en: "Optional. Each link adds an \"Order on …\" button on the branch page and card.", ar: 'اختياري. كل رابط يضيف زر «اطلب عبر …» في صفحة الفرع وبطاقته.' },
   mapPosition: { en: 'Map position', ar: 'الموقع على الخريطة' },
   branchInsights: { en: 'Branch insights', ar: 'إحصاءات الفروع' },
+  kQr: { en: 'Menu QR scans', ar: 'مسح رمز القائمة' },
+  menuQr: { en: 'Menu QR codes', ar: 'رموز QR للقائمة' },
+  menuQrHelp: {
+    en: 'Printable QR cards that open the online menu. Pick a branch and table numbers to show a welcome banner (“Table 5”) and count scans per branch in Branch insights.',
+    ar: 'بطاقات QR قابلة للطباعة تفتح القائمة. اختر الفرع وأرقام الطاولات لعرض ترحيب («طاولة 5») وعدّ مرات المسح لكل فرع في إحصاءات الفروع.',
+  },
+  qrAnyBranch: { en: 'No branch (general)', ar: 'بدون فرع (عام)' },
+  qrTables: { en: 'Table numbers', ar: 'أرقام الطاولات' },
+  qrTablesHint: { en: 'e.g. 1-12 or 1,2,5. Leave empty for one card without a table. Max 100.', ar: 'مثال: 1-12 أو 1,2,5. اتركه فارغاً لبطاقة واحدة بدون طاولة. الحد 100.' },
+  qrLanguage: { en: 'Card language', ar: 'لغة البطاقة' },
+  qrSiteAddress: { en: 'Website address in the code', ar: 'عنوان الموقع داخل الرمز' },
+  qrSiteAddressHint: {
+    en: 'Printed codes cannot be changed later. Use the final domain the menu will stay on.',
+    ar: 'لا يمكن تغيير الرموز المطبوعة لاحقاً. استخدم النطاق النهائي للموقع.',
+  },
+  qrGenerate: { en: 'Update preview', ar: 'تحديث المعاينة' },
+  qrPrint: { en: 'Print cards', ar: 'طباعة البطاقات' },
   branchInsightsHelp: {
     en: 'How often visitors tapped Directions, Call, WhatsApp and delivery-app buttons for each branch (UAE days). Counts are approximate: blockers and repeat taps are not filtered.',
     ar: 'عدد نقرات الزوار على الاتجاهات والاتصال وواتساب وتطبيقات التوصيل لكل فرع (بتوقيت الإمارات). الأرقام تقريبية.',
