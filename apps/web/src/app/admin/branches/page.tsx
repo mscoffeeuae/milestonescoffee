@@ -64,11 +64,11 @@ export default async function BranchesPage({
           </Link>
         )}
       </div>
-      {cmsMode && (
-        <div className="flex flex-wrap gap-2">
-          <a href="/admin/branches/export" className={smallBtn}>{t('exportCsv')}</a>
-        </div>
-      )}
+      <div className="flex flex-wrap gap-2">
+        <Link href="/admin/branches/insights" className={smallBtn}>📊 {t('branchInsights')}</Link>
+        <Link href="/admin/branches/google" className={smallBtn}>G {t('googleCheck')}</Link>
+        {cmsMode && <a href="/admin/branches/export" className={smallBtn}>{t('exportCsv')}</a>}
+      </div>
 
       {!canWrite && <p role="alert" className="text-sm text-[var(--color-warning)]">{t('errConfig')}</p>}
       {msgKey && (

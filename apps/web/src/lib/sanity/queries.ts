@@ -20,6 +20,10 @@ export const BRANCHES_QUERY = `
     openingHoursNoteAr,
     services,
     phone,
+    whatsapp,
+    talabatUrl,
+    deliverooUrl,
+    careemUrl,
     heroImage { asset->{ url, metadata { lqip, dimensions } }, hotspot, crop },
     "seo": seo { titleEn, titleAr, descriptionEn, descriptionAr, noIndex }
   }
@@ -43,6 +47,9 @@ export const BRANCH_BY_SLUG_QUERY = `
     services,
     phone,
     whatsapp,
+    talabatUrl,
+    deliverooUrl,
+    careemUrl,
     heroImage { asset->{ url, metadata { lqip, dimensions } }, hotspot, crop },
     galleryImages[] { asset->{ url, metadata { lqip, dimensions } }, hotspot, crop },
     seo { titleEn, titleAr, descriptionEn, descriptionAr, ogImage { asset->{ url } }, noIndex }

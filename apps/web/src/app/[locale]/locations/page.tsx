@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
 import type { Locale } from '@milestones/contracts';
 import { getDict } from '@milestones/i18n';
@@ -8,6 +9,7 @@ import { BRANCHES_FALLBACK } from '@/lib/branches-fallback';
 import { SiteHeader } from '@/components/layout/site-header';
 import { SiteFooter } from '@/components/layout/site-footer';
 import { BranchesExplorer, type ExplorerBranch } from '@/components/locations/branches-explorer';
+import { getPlace, placeIdFromUrl, placesConfigured } from '@/lib/google-places';
 
 export const dynamic = 'force-dynamic';
 
@@ -41,12 +43,41 @@ export default async function LocationsPage({
   const isAr = typedLocale === 'ar';
   const cms = (await sanityFetch<ExplorerBranch[]>(BRANCHES_QUERY)) ?? [];
   // CMS first; Google-sourced fallback until Sanity has the branches.
-  const branches: ExplorerBranch[] = cms.length > 0 ? cms : (BRANCHES_FALLBACK as ExplorerBranch[]);
+  const base: ExplorerBranch[] = cms.length > 0 ? cms : (BRANCHES_FALLBACK as ExplorerBranch[]);
+  // Google ratings (only when the Places API key is set; cached 24 h per branch).
+  const branches: ExplorerBranch[] = placesConfigured()
+    ? await Promise.all(
+        base.map(async (b) => {
+          const g = await getPlace(placeIdFromUrl(b.googleMapsUrl));
+          return g?.rating != null ? { ...b, google: { rating: g.rating, count: g.ratingCount } } : b;
+        }),
+      )
+    : base;
+  const h = await headers();
+  const host = h.get('x-forwarded-host') ?? h.get('host') ?? 'milestones.click';
+  const origin = `${h.get('x-forwarded-proto') ?? (host.startsWith('localhost') ? 'http' : 'https')}://${host}`;
+  // Branch list for search engines and AI assistants; each branch page carries its own CafeOrCoffeeShop data.
+  const itemList = {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: isAr ? 'فروع مايلستونز كوفي' : 'Milestones Coffee branches',
+    numberOfItems: branches.length,
+    itemListElement: branches.map((b, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      url: `${origin}/${typedLocale}/locations/${b.slug}`,
+      name: isAr ? b.nameAr : b.nameEn,
+    })),
+  };
   const emirates = new Set(branches.map((b) => b.emirate)).size;
   const services = new Set(branches.flatMap((b) => b.services ?? [])).size;
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(itemList).replace(/</g, '\\u003c') }}
+      />
       <SiteHeader locale={typedLocale} />
       <main id="main-content" className="min-h-screen bg-[var(--color-brand-ivory,#FAF8F5)]">
         <section className="relative overflow-hidden bg-[var(--color-brand-espresso,#10213B)] text-white">

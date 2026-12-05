@@ -16,6 +16,10 @@ import { BranchNearby } from '@/components/locations/branch-nearby';
 import { BranchQr } from '@/components/locations/branch-qr';
 import { BranchDirections } from '@/components/locations/branch-directions';
 import { distanceKm } from '@/lib/geo';
+import { getPlace, placeIdFromUrl } from '@/lib/google-places';
+import { GooglePlace, GoogleSpecialHours } from '@/components/locations/google-place';
+import { TrackedLink } from '@/components/locations/tracked-link';
+import { ORDER_APPS } from '@/lib/branch-meta';
 
 export const dynamic = 'force-dynamic';
 
@@ -35,6 +39,9 @@ interface Branch {
   services: string[] | null;
   phone: string | null;
   whatsapp?: string | null;
+  talabatUrl?: string | null;
+  deliverooUrl?: string | null;
+  careemUrl?: string | null;
   heroImage: { asset: { url: string; metadata?: { lqip?: string | null; dimensions?: { width: number; height: number } | null } | null } | null } | null;
   galleryImages?: { asset: { url: string; metadata?: { lqip?: string | null; dimensions?: { width: number; height: number } | null } | null } | null }[] | null;
   seo: {
@@ -155,7 +162,10 @@ export default async function BranchPage({
   const pageUrl = `${origin}/${typedLocale}/locations/${slug}`;
   const directionsUrl =
     branch.googleMapsUrl ?? (c ? `https://www.google.com/maps/dir/?api=1&destination=${c.lat},${c.lng}` : null);
-  const whatsappDigits = branch.whatsapp?.replace(/D/g, '') ?? '';
+  const whatsappDigits = branch.whatsapp?.replace(/\D/g, '') ?? '';
+  const orders = ORDER_APPS.filter((o) => branch[o.field]);
+  // Google rating, reviews and holiday hours (only when GOOGLE_MAPS_API_KEY is set; cached 24 h).
+  const place = await getPlace(placeIdFromUrl(branch.googleMapsUrl));
   const allBranches = BRANCHES_FALLBACK as unknown as Branch[];
   const nearby = c
     ? allBranches
@@ -198,7 +208,7 @@ export default async function BranchPage({
       <script
         type="application/ld+json"
         // Escape "<" so branch text can never close the script tag.
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\u003c') }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
       />
       <style dangerouslySetInnerHTML={{ __html: PRINT_CSS }} />
       <SiteHeader locale={typedLocale} />
@@ -255,6 +265,8 @@ export default async function BranchPage({
                 loading="lazy"
               />
             )}
+
+            {place && <GooglePlace place={place} isAr={isAr} />}
 
             {branch.services && branch.services.length > 0 && (
               <section aria-labelledby="svc-h" className="ms-surface ms-pad">
@@ -317,36 +329,52 @@ export default async function BranchPage({
               {address && <address className="text-sm not-italic text-black/60">{address}</address>}
               <div className="mt-4 flex flex-col gap-2">
                 {branch.googleMapsUrl && (
-                  <a
+                  <TrackedLink
+                    slug={branch.slug}
+                    kind="directions"
                     href={branch.googleMapsUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="ms-btn ms-btn-primary"
                   >
                     {isAr ? 'احصل على الاتجاهات' : 'Get directions'}
-                  </a>
+                  </TrackedLink>
                 )}
                 {whatsappDigits && (
-                  <a
+                  <TrackedLink
+                    slug={branch.slug}
+                    kind="whatsapp"
                     href={`https://wa.me/${whatsappDigits}`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="ms-btn ms-btn-secondary"
                   >
                     WhatsApp
-                  </a>
+                  </TrackedLink>
                 )}
                 {branch.phone && (
-                  <a
-                    href={`tel:${branch.phone.replace(/\s+/g, '')}`}
+                  <TrackedLink slug={branch.slug} kind="call" href={`tel:${branch.phone.replace(/\s+/g, '')}`} className="ms-btn ms-btn-secondary">
+                    <span dir="ltr">{isAr ? 'اتصل' : 'Call'} {branch.phone}</span>
+                  </TrackedLink>
+                )}
+                {orders.map((o) => (
+                  <TrackedLink
+                    key={o.key}
+                    slug={branch.slug}
+                    kind={o.key}
+                    href={branch[o.field] ?? '#'}
+                    target="_blank"
+                    rel="noopener noreferrer"
                     className="ms-btn ms-btn-secondary"
                   >
-                    <span dir="ltr">{isAr ? 'اتصل' : 'Call'} {branch.phone}</span>
-                  </a>
-                )}
+                    {isAr ? `اطلب عبر ${o.label}` : `Order on ${o.label}`}
+                  </TrackedLink>
+                ))}
               </div>
               <BranchDirections isAr={isAr} coords={c} address={address} />
             </section>
+
+            {place && <GoogleSpecialHours place={place} isAr={isAr} />}
 
             <div className="print:hidden">
               <BranchQr isAr={isAr} url={pageUrl} name={name} />
@@ -363,7 +391,7 @@ export default async function BranchPage({
         </div>
       </main>
       <SiteFooter locale={typedLocale} />
-      <BranchMobileBar isAr={isAr} directionsUrl={directionsUrl} phone={branch.phone} />
+      <BranchMobileBar isAr={isAr} slug={branch.slug} directionsUrl={directionsUrl} phone={branch.phone} whatsapp={whatsappDigits || null} />
       {/* Spacer so the sticky bar never covers the footer on phones */}
       <div aria-hidden className="h-20 md:hidden" />
     </>

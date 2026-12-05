@@ -52,6 +52,9 @@ export interface BranchDetail {
   lng: number | null;
   phone: string | null;
   whatsapp: string | null;
+  talabatUrl: string | null;
+  deliverooUrl: string | null;
+  careemUrl: string | null;
   services: string[];
   hours: WeekHours;
   openingHoursNoteEn: string | null;
@@ -72,6 +75,9 @@ export interface BranchInput {
   lng: number | null;
   phone: string;
   whatsapp: string;
+  talabatUrl: string;
+  deliverooUrl: string;
+  careemUrl: string;
   services: string[];
   hours: WeekHours;
   openingHoursNoteEn: string;
@@ -117,7 +123,7 @@ function need(): SanityClient {
 
 const DETAIL = `{
   _id, nameEn, nameAr, "slug": slug.current, isActive, emirate, addressEn, addressAr, googleMapsUrl,
-  "lat": coordinates.lat, "lng": coordinates.lng, phone, whatsapp, services, openingHours,
+  "lat": coordinates.lat, "lng": coordinates.lng, phone, whatsapp, talabatUrl, deliverooUrl, careemUrl, services, openingHours,
   openingHoursNoteEn, openingHoursNoteAr, "heroUrl": heroImage.asset->url, "galleryCount": count(galleryImages)
 }`;
 
@@ -158,6 +164,9 @@ function fieldsOf(i: BranchInput) {
   opt('googleMapsUrl', i.googleMapsUrl);
   opt('phone', i.phone);
   opt('whatsapp', i.whatsapp);
+  opt('talabatUrl', i.talabatUrl);
+  opt('deliverooUrl', i.deliverooUrl);
+  opt('careemUrl', i.careemUrl);
   opt('openingHoursNoteEn', i.openingHoursNoteEn);
   opt('openingHoursNoteAr', i.openingHoursNoteAr);
   if (i.lat != null && i.lng != null) set['coordinates'] = { lat: i.lat, lng: i.lng };

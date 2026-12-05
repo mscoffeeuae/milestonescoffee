@@ -15,22 +15,61 @@ export function SiteHeader({ locale }: SiteHeaderProps) {
     { href: `/${locale}/blog`,        label: isAr ? 'المدونة'       : 'Blog' },
     { href: `/${locale}/contact`,     label: isAr ? 'تواصل معنا'   : 'Contact' },
   ];
+  const linkCls = 'text-[0.9rem] font-semibold text-[var(--color-brand-espresso)] no-underline border-b-2 border-transparent py-1 transition-colors hover:border-[var(--color-brand-gold,#C9A86C)]';
+  const langLink = (
+    <Link
+      href={locale === 'en' ? '/ar' : '/en'}
+      className="shrink-0 rounded-md border border-[var(--color-border)] px-3.5 py-1.5 text-sm font-semibold text-[var(--color-brand-espresso)] no-underline"
+    >
+      {locale === 'en' ? 'العربية' : 'English'}
+    </Link>
+  );
   return (
-    <header role="banner" style={{ position: 'sticky', top: 0, zIndex: 100, background: 'rgba(255,255,255,0.97)', backdropFilter: 'blur(8px)', borderBottom: '1px solid var(--color-border)', padding: '0 var(--spacing-xl)' }}>
-      <div style={{ maxWidth: '1280px', margin: '0 auto', display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: '64px' }}>
-        <Link href={`/${locale}`} aria-label="Milestones Coffee — Home">
+    <header
+      role="banner"
+      className="sticky top-0 z-[100] border-b border-[var(--color-border)] px-4 backdrop-blur md:px-[var(--spacing-xl)]"
+      style={{ background: 'rgba(255,255,255,0.97)' }}
+    >
+      <div className="mx-auto flex h-16 max-w-[1280px] items-center justify-between gap-4">
+        <Link href={`/${locale}`} aria-label="Milestones Coffee — Home" className="shrink-0">
           <Image src="https://milestonescoffee.ae/wp-content/uploads/2024/11/mile_logo.png" alt="Milestones Coffee" width={120} height={40} priority style={{ objectFit: 'contain' }} />
         </Link>
-        <nav aria-label={isAr ? 'التنقل الرئيسي' : 'Main navigation'} style={{ display: 'flex', gap: 'var(--spacing-lg)', alignItems: 'center' }}>
+
+        {/* Desktop navigation */}
+        <nav aria-label={isAr ? 'التنقل الرئيسي' : 'Main navigation'} className="hidden items-center gap-[var(--spacing-lg)] lg:flex">
           {navLinks.map(({ href, label }) => (
-            <Link key={href} href={href} style={{ fontSize: '0.9rem', fontWeight: 600, color: 'var(--color-brand-espresso)', textDecoration: 'none', padding: '4px 0', borderBottom: '2px solid transparent', transition: 'border-color 0.2s' }}>
-              {label}
-            </Link>
+            <Link key={href} href={href} className={linkCls}>{label}</Link>
           ))}
         </nav>
-        <Link href={locale === 'en' ? '/ar' : '/en'} style={{ fontSize: '0.875rem', fontWeight: 600, color: 'var(--color-brand-espresso)', textDecoration: 'none', padding: '6px 14px', border: '1px solid var(--color-border)', borderRadius: '6px' }}>
-          {locale === 'en' ? 'العربية' : 'English'}
-        </Link>
+        <div className="hidden lg:block">{langLink}</div>
+
+        {/* Phones and tablets: language switch + menu button (no JavaScript needed) */}
+        <div className="flex items-center gap-2 lg:hidden">
+          {langLink}
+          <details className="group relative">
+            <summary
+              aria-label={isAr ? 'القائمة' : 'Menu'}
+              className="flex h-10 w-10 cursor-pointer list-none items-center justify-center rounded-md border border-[var(--color-border)] text-xl text-[var(--color-brand-espresso)] [&::-webkit-details-marker]:hidden"
+            >
+              <span aria-hidden className="group-open:hidden">☰</span>
+              <span aria-hidden className="hidden group-open:inline">✕</span>
+            </summary>
+            <nav
+              aria-label={isAr ? 'التنقل الرئيسي' : 'Main navigation'}
+              className="absolute end-0 top-12 w-60 rounded-xl border border-[var(--color-border)] bg-white p-2 shadow-xl"
+            >
+              <ul role="list" className="m-0 list-none p-0">
+                {navLinks.map(({ href, label }) => (
+                  <li key={href}>
+                    <Link href={href} className="block rounded-lg px-3 py-2.5 text-[0.95rem] font-semibold text-[var(--color-brand-espresso)] no-underline hover:bg-[var(--color-brand-ivory,#FAF8F5)]">
+                      {label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          </details>
+        </div>
       </div>
     </header>
   );

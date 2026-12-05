@@ -130,3 +130,17 @@ export function WeeklyHours({ hours, isAr }: { hours: OpeningHours; isAr: boolea
 export function isOpenNow(h: OpeningHours | null): boolean {
   return compute(h).state === 'open';
 }
+
+/** Open now and closing within the next hour. */
+export function isClosingSoon(h: OpeningHours | null): boolean {
+  const s = compute(h);
+  return s.state === 'open' && Boolean(s.closesSoon);
+}
+
+/** Today's hours run past midnight (or end at 00:00 or later). */
+export function isOpenLateToday(h: OpeningHours | null): boolean {
+  if (!h) return false;
+  const { day } = dubaiNow();
+  const t = slot(h, day);
+  return Boolean(t && (t.c <= t.o || t.c === 0));
+}

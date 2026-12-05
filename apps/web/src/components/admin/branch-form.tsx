@@ -74,6 +74,22 @@ export function BranchForm({ branch, t, lang, error }: { branch: BranchDetail | 
             <span className={cap}>{t('mapsUrl')}</span>
             <input name="googleMapsUrl" type="url" dir="ltr" placeholder="https://maps.google.com/…" defaultValue={b?.googleMapsUrl ?? ''} className={input} />
           </label>
+          <p className={section}>{t('orderOnline')}</p>
+          <label className={`${lbl} sm:col-span-2`}>
+            <span className={cap}>Talabat</span>
+            <input name="talabatUrl" type="url" dir="ltr" placeholder="https://www.talabat.com/uae/…" defaultValue={b?.talabatUrl ?? ''} className={input} />
+          </label>
+          <label className={lbl}>
+            <span className={cap}>Deliveroo</span>
+            <input name="deliverooUrl" type="url" dir="ltr" placeholder="https://deliveroo.ae/…" defaultValue={b?.deliverooUrl ?? ''} className={input} />
+          </label>
+          <label className={lbl}>
+            <span className={cap}>Careem</span>
+            <input name="careemUrl" type="url" dir="ltr" placeholder="https://…" defaultValue={b?.careemUrl ?? ''} className={input} />
+          </label>
+          <p className="-mt-2 text-xs text-[var(--color-text-muted)] sm:col-span-2">{t('orderOnlineHint')}</p>
+
+          <p className={section}>{t('mapPosition')}</p>
           <label className={lbl}>
             <span className={cap}>{t('latitude')}</span>
             <input name="lat" type="number" step="any" min={-90} max={90} dir="ltr" defaultValue={b?.lat ?? ''} className={input} />

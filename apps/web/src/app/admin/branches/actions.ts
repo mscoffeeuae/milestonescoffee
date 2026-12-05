@@ -61,6 +61,14 @@ export async function saveBranchAction(formData: FormData): Promise<void> {
   if (!(EMIRATES as readonly string[]).includes(emirate)) fail(id, 'emirate');
   if ((phone && !PHONE_RE.test(phone)) || (whatsapp && !PHONE_RE.test(whatsapp))) fail(id, 'phone');
   if (googleMapsUrl && !/^https:\/\/\S+$/.test(googleMapsUrl)) fail(id, 'url');
+  const orderUrl = (k: string) => {
+    const v = str(formData, k);
+    if (v && (!/^https:\/\/\S+$/.test(v) || v.length > 500)) fail(id, 'url');
+    return v;
+  };
+  const talabatUrl = orderUrl('talabatUrl');
+  const deliverooUrl = orderUrl('deliverooUrl');
+  const careemUrl = orderUrl('careemUrl');
   let lat: number | null = null;
   let lng: number | null = null;
   if (latRaw || lngRaw) {
@@ -95,6 +103,9 @@ export async function saveBranchAction(formData: FormData): Promise<void> {
     lng,
     phone,
     whatsapp,
+    talabatUrl,
+    deliverooUrl,
+    careemUrl,
     services: formData.getAll('services').map(String).filter((v) => SERVICE_OPTIONS.some((o) => o.value === v)),
     hours: readHours(formData, id),
     openingHoursNoteEn: notes[2]!,

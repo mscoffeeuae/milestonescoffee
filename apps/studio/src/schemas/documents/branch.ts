@@ -184,6 +184,25 @@ export const branch = defineType({
       type: 'string',
       description: 'Leave empty to hide the WhatsApp button. Include country code e.g. +971 50 123 4567.',
     }),
+    defineField({
+      name: 'talabatUrl',
+      title: 'Talabat link',
+      type: 'url',
+      description: 'Optional. This branch on Talabat; shows an "Order on Talabat" button.',
+      validation: (rule) => rule.uri({ scheme: ['https'] }),
+    }),
+    defineField({
+      name: 'deliverooUrl',
+      title: 'Deliveroo link',
+      type: 'url',
+      validation: (rule) => rule.uri({ scheme: ['https'] }),
+    }),
+    defineField({
+      name: 'careemUrl',
+      title: 'Careem link',
+      type: 'url',
+      validation: (rule) => rule.uri({ scheme: ['https'] }),
+    }),
   ],
 
   orderings: [
