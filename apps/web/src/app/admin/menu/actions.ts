@@ -21,6 +21,7 @@ import {
   type ImageFile,
   type ProductInput,
 } from '@/lib/admin/menu-data';
+import { DAYPARTS, MOODS } from '@/lib/menu-meta';
 
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 
@@ -61,6 +62,18 @@ export async function saveProductAction(formData: FormData): Promise<void> {
     price = Number(priceRaw);
     if (!Number.isFinite(price) || price < 0 || price > 10000) fail(id, 'price');
   }
+  // Optional whole numbers: empty = not set.
+  const optInt = (k: string, max: number, code: string): number | null => {
+    const raw = str(formData, k);
+    if (raw === '') return null;
+    const n = Number(raw);
+    if (!Number.isInteger(n) || n < 0 || n > max) fail(id, code);
+    return n;
+  };
+  const calories = optInt('calories', 5000, 'calories');
+  const caffeineMg = optInt('caffeineMg', 1000, 'caffeine');
+  const tempRaw = str(formData, 'servingTemp');
+  const servingTemp = tempRaw === 'hot' || tempRaw === 'iced' ? tempRaw : null;
   const sortOrder = sortRaw === '' ? 100 : Number(sortRaw);
   if (!Number.isInteger(sortOrder) || sortOrder < 0) fail(id, 'sort');
 
@@ -89,6 +102,13 @@ export async function saveProductAction(formData: FormData): Promise<void> {
     isActive: formData.get('isActive') === 'on',
     isFeatured: formData.get('isFeatured') === 'on',
     sortOrder,
+    details: {
+      calories,
+      caffeineMg,
+      servingTemp,
+      moods: pickAll(formData, 'moods', MOODS),
+      dayparts: pickAll(formData, 'dayparts', DAYPARTS),
+    },
   };
 
   let savedId = id ?? '';

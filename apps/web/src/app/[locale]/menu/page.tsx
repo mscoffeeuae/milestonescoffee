@@ -8,6 +8,7 @@ import { SiteHeader } from '@/components/layout/site-header';
 import { SiteFooter } from '@/components/layout/site-footer';
 import { MenuBrowser, type MenuCategory } from '@/components/menu/menu-browser';
 import { DEMO_MENU, IS_DEV_PREVIEW } from '@/lib/demo-data';
+import { kcal } from '@/lib/menu-meta';
 
 export const dynamic = 'force-dynamic';
 
@@ -44,6 +45,7 @@ export default async function MenuPage({
   const categories = isDemo ? DEMO_MENU : cmsCategories;
   const itemCount = categories.reduce((n, c) => n + c.products.length, 0);
   const newCount = categories.reduce((n, c) => n + c.products.filter((p) => p.isNew).length, 0);
+  const hasCalories = categories.some((c) => c.products.some((p) => kcal(p.calories) != null));
 
   // schema.org Menu > MenuSection > MenuItem, names in the page language. Never emitted for dev demo data.
   const DIETS: Record<string, string> = {
@@ -68,12 +70,14 @@ export default async function MenuPage({
           hasMenuItem: c.products.map((p) => {
             const desc = isAr ? p.descriptionAr || p.descriptionEn : p.descriptionEn;
             const diets = (p.dietaryFlags ?? []).map((f) => DIETS[f]).filter(Boolean);
+            const cal = kcal(p.calories);
             return {
               '@type': 'MenuItem',
               name: (isAr && p.nameAr) || p.nameEn,
               ...(desc && { description: desc }),
               ...(p.productImage?.asset?.url && { image: p.productImage.asset.url }),
               ...(diets.length > 0 && { suitableForDiet: diets }),
+              ...(cal != null && { nutrition: { '@type': 'NutritionInformation', calories: `${cal} calories` } }),
               ...(p.displayPriceAed != null && {
                 offers: { '@type': 'Offer', price: p.displayPriceAed, priceCurrency: 'AED' },
               }),
@@ -142,6 +146,17 @@ export default async function MenuPage({
             <p className="text-black/60">
               {isAr ? '[PLACEHOLDER] قائمة الطعام ستتوفر قريباً' : '[PLACEHOLDER] Menu content coming soon'}
             </p>
+          </div>
+        )}
+
+        {/* Calorie reference (Abu Dhabi menu labelling policy). Shown once items carry calories. */}
+        {hasCalories && (
+          <div className="border-t border-[var(--color-brand-sand,#E5DBD0)] bg-white">
+            <div className="container mx-auto px-4 py-5 text-sm text-[var(--color-text-secondary)]">
+              {isAr
+                ? 'يحتاج البالغون في المتوسط إلى 2,000 سعرة حرارية يومياً، وتختلف الاحتياجات من شخص لآخر. السعرات المذكورة للحجم العادي.'
+                : 'Adults need around 2,000 kcal a day on average; individual needs vary. Calories shown are for the regular size.'}
+            </div>
           </div>
         )}
 

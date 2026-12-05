@@ -7,6 +7,7 @@ import { Card } from './ui';
 import { ImagePicker } from './image-picker';
 import { imagePickerLabels } from './image-labels';
 import { formatBytes } from '@/lib/admin/format-bytes';
+import { DAYPARTS, DAYPART_LABELS, MOODS, MOOD_LABELS } from '@/lib/menu-meta';
 
 const input =
   'w-full rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-[var(--color-bg-base)] px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-[var(--color-focus-ring)]';
@@ -15,7 +16,7 @@ const cap = 'mb-1 block text-[var(--color-text-secondary)]';
 
 const ERR = {
   config: 'errConfig', name: 'errName', category: 'errCategory', desc: 'errDesc', price: 'errPrice',
-  sort: 'errSort', imagetype: 'errImageType', imagesize: 'errImageSize', imagedecode: 'errImageDecode', save: 'errSave',
+  sort: 'errSort', calories: 'errCalories', caffeine: 'errCaffeine', imagetype: 'errImageType', imagesize: 'errImageSize', imagedecode: 'errImageDecode', save: 'errSave',
 } as const;
 
 export function MenuForm({
@@ -84,6 +85,48 @@ export function MenuForm({
             ))}
           </div>
           <p className="mt-2 text-xs text-[var(--color-warning)]">{t('allergenWarn')}</p>
+        </fieldset>
+
+        <label className={lbl}>
+          <span className={cap}>{t('calories')}</span>
+          <input name="calories" type="number" inputMode="numeric" min={0} max={5000} step={1} defaultValue={product?.calories ?? ''} className={input} />
+          <span className="mt-1 block text-xs text-[var(--color-text-muted)]">{t('caloriesHint')}</span>
+        </label>
+        <label className={lbl}>
+          <span className={cap}>{t('caffeine')}</span>
+          <input name="caffeineMg" type="number" inputMode="numeric" min={0} max={1000} step={1} defaultValue={product?.caffeineMg ?? ''} className={input} />
+        </label>
+
+        <label className={lbl}>
+          <span className={cap}>{t('served')}</span>
+          <select name="servingTemp" defaultValue={product?.servingTemp ?? ''} className={input}>
+            <option value="">{t('servedAuto')}</option>
+            <option value="hot">{t('servedHot')}</option>
+            <option value="iced">{t('servedIced')}</option>
+          </select>
+        </label>
+        <fieldset>
+          <legend className={`${cap} text-sm`}>{t('dayparts')}</legend>
+          <div className="flex flex-wrap gap-x-4 gap-y-2 text-sm">
+            {DAYPARTS.map((d) => (
+              <label key={d} className="inline-flex items-center gap-2">
+                <input type="checkbox" name="dayparts" value={d} defaultChecked={has(product?.dayparts, d)} />
+                {DAYPART_LABELS[d][lang === 'ar' ? 1 : 0]}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <fieldset className="sm:col-span-2">
+          <legend className={`${cap} text-sm`}>{t('moods')}</legend>
+          <div className="flex flex-wrap gap-x-4 gap-y-2 text-sm">
+            {MOODS.map((m) => (
+              <label key={m} className="inline-flex items-center gap-2">
+                <input type="checkbox" name="moods" value={m} defaultChecked={has(product?.moods, m)} />
+                {MOOD_LABELS[m][2]} {MOOD_LABELS[m][lang === 'ar' ? 1 : 0]}
+              </label>
+            ))}
+          </div>
+          <p className="mt-2 text-xs text-[var(--color-text-muted)]">{t('tagsHint')}</p>
         </fieldset>
 
         <label className={lbl}>

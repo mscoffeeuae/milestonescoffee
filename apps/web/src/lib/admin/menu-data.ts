@@ -42,6 +42,11 @@ export interface AdminProduct {
   displayPriceAed: number | null;
   allergens: string[] | null;
   dietaryFlags: string[] | null;
+  calories: number | null;
+  caffeineMg: number | null;
+  servingTemp: string | null;
+  moods: string[] | null;
+  dayparts: string[] | null;
   isActive: boolean | null;
   isNew: boolean | null;
   isFeatured: boolean | null;
@@ -100,6 +105,7 @@ const PRODUCT_FIELDS = `
   _id, nameEn, nameAr, "slug": slug.current,
   "categoryId": category._ref, "categoryEn": category->nameEn,
   descriptionEn, descriptionAr, displayPriceAed, allergens, dietaryFlags,
+  calories, caffeineMg, servingTemp, moods, dayparts,
   isActive, isNew, isFeatured, sortOrder,
   "imageUrl": productImage.asset->url,
   "imageFilename": productImage.asset->originalFilename,
@@ -151,6 +157,32 @@ export interface ProductInput {
   isActive: boolean;
   isFeatured: boolean;
   sortOrder: number;
+  /** Omitted (e.g. CSV import) = leave the stored values untouched. */
+  details?: ProductDetails;
+}
+
+/** Nutrition and discovery tags. null number / empty list = clear the field. */
+export interface ProductDetails {
+  calories: number | null;
+  caffeineMg: number | null;
+  servingTemp: 'hot' | 'iced' | null;
+  moods: string[];
+  dayparts: string[];
+}
+
+function detailFields(d: ProductDetails | undefined): { set: Record<string, unknown>; unset: string[] } {
+  const set: Record<string, unknown> = {};
+  const unset: string[] = [];
+  if (!d) return { set, unset };
+  for (const k of ['calories', 'caffeineMg', 'servingTemp'] as const) {
+    if (d[k] == null) unset.push(k);
+    else set[k] = d[k];
+  }
+  for (const k of ['moods', 'dayparts'] as const) {
+    if (d[k].length) set[k] = d[k];
+    else unset.push(k);
+  }
+  return { set, unset };
 }
 
 export interface ImageFile {
@@ -226,6 +258,7 @@ export async function saveProduct(id: string | null, input: ProductInput, image:
     sortOrder: input.sortOrder,
     ...(input.displayPriceAed != null ? { displayPriceAed: input.displayPriceAed } : {}),
   };
+  const details = detailFields(input.details);
   const uploaded = image ? await uploadOptimised(c, image) : null;
 
   if (!id) {
@@ -235,6 +268,7 @@ export async function saveProduct(id: string | null, input: ProductInput, image:
     const doc = await c.create({
       _type: 'menuProduct',
       ...fields,
+      ...details.set,
       slug: { _type: 'slug', current: slug },
       isNew: false,
       ...(uploaded ? imageFields(uploaded) : {}),
@@ -242,8 +276,8 @@ export async function saveProduct(id: string | null, input: ProductInput, image:
     return doc._id;
   }
 
-  let patch = c.patch(id).set(fields);
-  const unset: string[] = [];
+  let patch = c.patch(id).set({ ...fields, ...details.set });
+  const unset: string[] = [...details.unset];
   if (input.displayPriceAed == null) unset.push('displayPriceAed');
   if (uploaded) {
     patch = patch.set(imageFields(uploaded));

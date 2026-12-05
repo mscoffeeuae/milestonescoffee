@@ -70,6 +70,11 @@ export const MENU_CATEGORIES_QUERY = `
       dietaryFlags,
       isNew,
       isFeatured,
+      calories,
+      caffeineMg,
+      servingTemp,
+      moods,
+      dayparts,
       productImage { asset->{ url, metadata { lqip, dimensions } }, hotspot, crop },
       productImageThumb { asset->{ url, metadata { lqip, dimensions } } }
     }

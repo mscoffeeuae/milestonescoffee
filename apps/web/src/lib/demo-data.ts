@@ -22,16 +22,16 @@ export const DEMO_MENU: MenuCategory[] = [
     _id: 'demo-hot', nameEn: 'Demo: Hot Coffee', nameAr: 'تجريبي: قهوة ساخنة', slug: 'demo-hot',
     descriptionEn: 'Sample category for UI preview.', descriptionAr: 'قسم تجريبي للمعاينة.',
     products: [
-      p('d1', 'Sample Espresso', 'إسبريسو تجريبي', 10, { isFeatured: true, dietaryFlags: ['vegan'] }),
-      p('d2', 'Sample Latte', 'لاتيه تجريبي', 18, { allergens: ['dairy'], dietaryFlags: ['vegetarian'] }),
-      p('d3', 'Sample Spanish Latte', 'سبانش لاتيه تجريبي', 20, { isNew: true, allergens: ['dairy'] }),
+      p('d1', 'Sample Espresso', 'إسبريسو تجريبي', 10, { isFeatured: true, dietaryFlags: ['vegan'], calories: 5, caffeineMg: 75 }),
+      p('d2', 'Sample Latte', 'لاتيه تجريبي', 18, { allergens: ['dairy'], dietaryFlags: ['vegetarian'], calories: 190, caffeineMg: 75 }),
+      p('d3', 'Sample Spanish Latte', 'سبانش لاتيه تجريبي', 20, { isNew: true, allergens: ['dairy'], calories: 260 }),
     ],
   },
   {
     _id: 'demo-cold', nameEn: 'Demo: Cold Drinks', nameAr: 'تجريبي: مشروبات باردة', slug: 'demo-cold',
     descriptionEn: null, descriptionAr: null,
     products: [
-      p('d4', 'Sample Iced Americano', 'أمريكانو مثلج تجريبي', 16, { isFeatured: true, dietaryFlags: ['vegan', 'sugar-free'] }),
+      p('d4', 'Sample Iced Americano', 'أمريكانو مثلج تجريبي', 16, { isFeatured: true, dietaryFlags: ['vegan', 'sugar-free'], calories: 15, caffeineMg: 150 }),
       p('d5', 'Sample Cold Brew', 'كولد برو تجريبي', 19, { isNew: true, dietaryFlags: ['vegan'] }),
     ],
   },
@@ -39,7 +39,7 @@ export const DEMO_MENU: MenuCategory[] = [
     _id: 'demo-bakery', nameEn: 'Demo: Bakery', nameAr: 'تجريبي: مخبوزات', slug: 'demo-bakery',
     descriptionEn: null, descriptionAr: null,
     products: [
-      p('d6', 'Sample Croissant', 'كرواسون تجريبي', 12, { allergens: ['gluten', 'dairy', 'eggs'] }),
+      p('d6', 'Sample Croissant', 'كرواسون تجريبي', 12, { allergens: ['gluten', 'dairy', 'eggs'], calories: 310 }),
       p('d7', 'Sample Date Cake', 'كعكة تمر تجريبية', 15, { isFeatured: true, allergens: ['gluten', 'tree-nuts'] }),
     ],
   },

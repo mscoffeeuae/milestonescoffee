@@ -112,6 +112,63 @@ export const menuProduct = defineType({
       },
     }),
 
+    // ── Nutrition (Abu Dhabi calorie labelling, mandatory from 1 June 2027) ──
+    defineField({
+      name: 'calories',
+      title: 'Calories (kcal, regular size)',
+      type: 'number',
+      description: 'Calculate with an approved tool such as the ADPHC SEHHI Calorie Calculator. Shown on the public menu.',
+      validation: (rule) => rule.integer().min(0).max(5000),
+    }),
+    defineField({
+      name: 'caffeineMg',
+      title: 'Caffeine (mg, regular size)',
+      type: 'number',
+      description: 'Optional. Leave empty when unknown.',
+      validation: (rule) => rule.integer().min(0).max(1000),
+    }),
+
+    // ── Discovery tags (mood picker, time-of-day suggestions) ────────────
+    defineField({
+      name: 'servingTemp',
+      title: 'Served',
+      type: 'string',
+      options: { list: [{ title: 'Hot', value: 'hot' }, { title: 'Iced / cold', value: 'iced' }], layout: 'radio' },
+    }),
+    defineField({
+      name: 'moods',
+      title: 'Moods',
+      type: 'array',
+      description: 'Used by the "What are you in the mood for?" picker. Leave empty to infer from the name.',
+      of: [{ type: 'string' }],
+      options: {
+        list: [
+          { title: 'Energy boost', value: 'energy' },
+          { title: 'Something sweet', value: 'sweet' },
+          { title: 'Refreshing', value: 'refreshing' },
+          { title: 'Light', value: 'light' },
+          { title: 'Comforting', value: 'comfort' },
+          { title: 'Treat myself', value: 'indulgent' },
+        ],
+        layout: 'grid',
+      },
+    }),
+    defineField({
+      name: 'dayparts',
+      title: 'Best time of day',
+      type: 'array',
+      description: 'Used by the time-of-day suggestions. Leave empty to infer from the name.',
+      of: [{ type: 'string' }],
+      options: {
+        list: [
+          { title: 'Morning', value: 'morning' },
+          { title: 'Afternoon', value: 'afternoon' },
+          { title: 'Evening', value: 'evening' },
+        ],
+        layout: 'grid',
+      },
+    }),
+
     // ── Availability ─────────────────────────────────────────────────────
     defineField({
       name: 'isActive',

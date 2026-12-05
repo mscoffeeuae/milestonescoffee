@@ -1,7 +1,16 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { CmsImage, type CmsImageSource } from '@/components/media/cms-image';
+import {
+  DAYPART_LABELS, TEMP_LABELS, currentDaypart, daypartsOf, kcal, moodsOf, servingTemp,
+  type Daypart, type Mood, type ServingTemp,
+} from '@/lib/menu-meta';
+import { ALLERGEN_LABELS, DIET_LABELS, label, priceText } from './menu-labels';
+import { ItemSheet } from './item-sheet';
+import { CompareDialog } from './compare-dialog';
+import { MoodPicker } from './mood-picker';
 
 export interface MenuProduct {
   _id: string;
@@ -15,6 +24,11 @@ export interface MenuProduct {
   dietaryFlags: string[] | null;
   isNew: boolean;
   isFeatured: boolean;
+  calories?: number | null;
+  caffeineMg?: number | null;
+  servingTemp?: string | null;
+  moods?: string[] | null;
+  dayparts?: string[] | null;
   productImage: CmsImageSource | null;
   productImageThumb?: CmsImageSource | null;
 }
@@ -29,33 +43,29 @@ export interface MenuCategory {
   products: MenuProduct[];
 }
 
-// Labels mirror apps/studio/src/schemas/documents/menu-product.ts option lists
-const ALLERGEN_LABELS: Record<string, [string, string]> = {
-  dairy: ['Dairy', 'ألبان'],
-  gluten: ['Gluten', 'غلوتين'],
-  eggs: ['Eggs', 'بيض'],
-  'tree-nuts': ['Tree nuts', 'مكسرات'],
-  peanuts: ['Peanuts', 'فول سوداني'],
-  soy: ['Soy', 'صويا'],
-  sesame: ['Sesame', 'سمسم'],
-  fish: ['Fish', 'سمك'],
-  shellfish: ['Shellfish', 'محار'],
-  sulphites: ['Sulphites', 'كبريتيت'],
-};
-
-const DIET_LABELS: Record<string, [string, string, string]> = {
-  vegan: ['Vegan', 'نباتي صرف', '🌱'],
-  vegetarian: ['Vegetarian', 'نباتي', '🥬'],
-  halal: ['Halal', 'حلال', '✓'],
-  'gluten-free': ['Gluten-free', 'خالٍ من الغلوتين', '🌾'],
-  'sugar-free': ['Sugar-free', 'خالٍ من السكر', '⊘'],
-  'dairy-free': ['Dairy-free', 'خالٍ من الألبان', '🥛'],
-};
+/** Product plus values derived once for filtering, the mood picker and the detail sheet. */
+export interface EnrichedProduct extends MenuProduct {
+  catName: string;
+  kcal: number | null;
+  temp: ServingTemp | null;
+  moodList: Mood[];
+  daypartList: Daypart[];
+}
 
 const FAV_KEY = 'ms-menu-favourites';
+const LOW_KCAL = 200;
+const COMPARE_MAX = 3;
+const HASH = '#item-';
 
-const label = (map: Record<string, string[]>, key: string, isAr: boolean) =>
-  map[key] ? map[key][isAr ? 1 : 0] : key;
+type Sort = 'default' | 'asc' | 'desc' | 'kcal';
+
+/** Animate between two UI states with the View Transitions API where supported. */
+function withTransition(update: () => void) {
+  const doc = document as Document & { startViewTransition?: (cb: () => void) => unknown };
+  const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  if (!doc.startViewTransition || reduce) return update();
+  doc.startViewTransition(() => flushSync(update));
+}
 
 export function MenuBrowser({ categories, locale }: { categories: MenuCategory[]; locale: 'en' | 'ar' }) {
   const isAr = locale === 'ar';
@@ -63,12 +73,39 @@ export function MenuBrowser({ categories, locale }: { categories: MenuCategory[]
   const [diets, setDiets] = useState<string[]>([]);
   const [avoid, setAvoid] = useState<string[]>([]);
   const [showFilters, setShowFilters] = useState(false);
-  const [sort, setSort] = useState<'default' | 'asc' | 'desc'>('default');
+  const [sort, setSort] = useState<Sort>('default');
   const [favs, setFavs] = useState<string[]>([]);
   const [onlyFavs, setOnlyFavs] = useState(false);
+  const [lowCal, setLowCal] = useState(false);
   const [activeCat, setActiveCat] = useState<string | null>(null);
+  const [compare, setCompare] = useState<string[]>([]);
+  const [showCompare, setShowCompare] = useState(false);
+  const [openId, setOpenId] = useState<string | null>(null);
+  const [daypart, setDaypart] = useState<Daypart | null>(null);
 
-  // Favourites live in localStorage only; every access is guarded (private mode / blocked storage).
+  const enriched = useMemo(
+    () =>
+      categories.map((c) => {
+        const catName = isAr ? c.nameAr || c.nameEn : c.nameEn;
+        return {
+          ...c,
+          products: c.products.map<EnrichedProduct>((p) => ({
+            ...p,
+            catName,
+            kcal: kcal(p.calories),
+            temp: servingTemp(p, c.nameEn),
+            moodList: moodsOf(p, c.nameEn),
+            daypartList: daypartsOf(p, c.nameEn),
+          })),
+        };
+      }),
+    [categories, isAr],
+  );
+  const allItems = useMemo(() => enriched.flatMap((c) => c.products), [enriched]);
+  const byId = useMemo(() => new Map(allItems.map((p) => [p._id, p])), [allItems]);
+  const hasKcal = useMemo(() => allItems.some((p) => p.kcal != null), [allItems]);
+
+  // Client-only state: favourites (localStorage), UAE daypart, deep link (#item-<slug>).
   useEffect(() => {
     try {
       const raw = localStorage.getItem(FAV_KEY);
@@ -77,7 +114,18 @@ export function MenuBrowser({ categories, locale }: { categories: MenuCategory[]
     } catch {
       /* storage unavailable or corrupt: start empty */
     }
-  }, []);
+    setDaypart(currentDaypart());
+    const fromHash = () => {
+      const h = decodeURIComponent(window.location.hash);
+      if (!h.startsWith(HASH)) return;
+      const hit = allItems.find((p) => p.slug === h.slice(HASH.length));
+      if (hit) setOpenId(hit._id);
+    };
+    fromHash();
+    window.addEventListener('hashchange', fromHash);
+    return () => window.removeEventListener('hashchange', fromHash);
+  }, [allItems]);
+
   const toggleFav = useCallback((id: string) => {
     setFavs((prev) => {
       const next = prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id];
@@ -90,26 +138,48 @@ export function MenuBrowser({ categories, locale }: { categories: MenuCategory[]
     });
   }, []);
 
+  const toggleCompare = useCallback((id: string) => {
+    setCompare((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : prev.length >= COMPARE_MAX ? prev : [...prev, id]));
+  }, []);
+
+  const openItem = useCallback((p: EnrichedProduct) => {
+    const media = document.querySelector<HTMLElement>(`[data-item-media="${CSS.escape(p._id)}"]`);
+    if (media) media.style.viewTransitionName = 'ms-item-media';
+    withTransition(() => {
+      if (media) media.style.viewTransitionName = '';
+      setOpenId(p._id);
+    });
+    history.replaceState(null, '', `${HASH}${encodeURIComponent(p.slug)}`);
+  }, []);
+
+  const closeItem = useCallback(() => {
+    setOpenId(null);
+    if (window.location.hash.startsWith(HASH)) history.replaceState(null, '', window.location.pathname + window.location.search);
+  }, []);
+
   const toggle = (list: string[], set: (v: string[]) => void, v: string) =>
     set(list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
 
   // Only offer filters that exist in the data
-  const { availDiets, availAllergens, total } = useMemo(() => {
+  const { availDiets, availAllergens } = useMemo(() => {
     const d = new Set<string>();
     const a = new Set<string>();
-    let t = 0;
-    for (const c of categories)
-      for (const p of c.products) {
-        t++;
-        p.dietaryFlags?.forEach((x) => d.add(x));
-        p.allergens?.forEach((x) => a.add(x));
-      }
-    return { availDiets: [...d], availAllergens: [...a], total: t };
-  }, [categories]);
+    for (const p of allItems) {
+      p.dietaryFlags?.forEach((x) => d.add(x));
+      p.allergens?.forEach((x) => a.add(x));
+    }
+    return { availDiets: [...d], availAllergens: [...a] };
+  }, [allItems]);
+  const total = allItems.length;
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return categories
+    const cmp = (a: EnrichedProduct, b: EnrichedProduct) => {
+      if (sort === 'asc') return (a.displayPriceAed ?? 0) - (b.displayPriceAed ?? 0);
+      if (sort === 'desc') return (b.displayPriceAed ?? 0) - (a.displayPriceAed ?? 0);
+      return (a.kcal ?? Infinity) - (b.kcal ?? Infinity); // unknown calories last
+    };
+    return enriched
       .map((c) => ({
         ...c,
         products: c.products.filter((p) => {
@@ -118,23 +188,15 @@ export function MenuBrowser({ categories, locale }: { categories: MenuCategory[]
             if (!hay.includes(q)) return false;
           }
           if (onlyFavs && !favs.includes(p._id)) return false;
+          if (lowCal && (p.kcal == null || p.kcal >= LOW_KCAL)) return false;
           if (diets.length && !diets.every((d) => p.dietaryFlags?.includes(d))) return false;
           if (avoid.length && avoid.some((a) => p.allergens?.includes(a))) return false;
           return true;
         }),
       }))
       .filter((c) => c.products.length > 0)
-      .map((c) =>
-        sort === 'default'
-          ? c
-          : {
-              ...c,
-              products: [...c.products].sort((a, b) =>
-                sort === 'asc' ? (a.displayPriceAed ?? 0) - (b.displayPriceAed ?? 0) : (b.displayPriceAed ?? 0) - (a.displayPriceAed ?? 0),
-              ),
-            },
-      );
-  }, [categories, query, diets, avoid, sort, onlyFavs, favs]);
+      .map((c) => (sort === 'default' ? c : { ...c, products: [...c.products].sort(cmp) }));
+  }, [enriched, query, diets, avoid, sort, onlyFavs, favs, lowCal]);
 
   // Scroll-spy: highlight the tab for the section nearest the top of the viewport.
   useEffect(() => {
@@ -170,8 +232,36 @@ export function MenuBrowser({ categories, locale }: { categories: MenuCategory[]
     () => filtered.flatMap((c) => c.products.filter((p) => p.isFeatured)).slice(0, 4),
     [filtered],
   );
+  // "Right now": items suited to the current UAE time of day, featured first.
+  const rightNow = useMemo(() => {
+    if (!daypart) return [];
+    const featuredIds = new Set(featured.map((p) => p._id));
+    return allItems
+      .filter((p) => p.daypartList.includes(daypart) && !featuredIds.has(p._id))
+      .sort((a, b) => Number(b.isFeatured) - Number(a.isFeatured) || Number(b.isNew) - Number(a.isNew))
+      .slice(0, 4);
+  }, [allItems, daypart, featured]);
+
   const shown = filtered.reduce((n, c) => n + c.products.length, 0);
-  const activeCount = diets.length + avoid.length + (query ? 1 : 0) + (onlyFavs ? 1 : 0);
+  const activeCount = diets.length + avoid.length + (query ? 1 : 0) + (onlyFavs ? 1 : 0) + (lowCal ? 1 : 0);
+  const openItemData = openId ? byId.get(openId) ?? null : null;
+  const compareItems = compare.map((id) => byId.get(id)).filter((p): p is EnrichedProduct => !!p);
+  const greeting: Record<Daypart, [string, string]> = {
+    morning: ['Good morning — start your day with', 'صباح الخير — ابدأ يومك مع'],
+    afternoon: ['Beat the afternoon heat', 'انتعش في فترة الظهيرة'],
+    evening: ['This evening, try', 'هذا المساء، جرّب'],
+  };
+
+  const cardProps = (p: EnrichedProduct) => ({
+    product: p,
+    isAr,
+    fav: favs.includes(p._id),
+    onFav: toggleFav,
+    comparing: compare.includes(p._id),
+    compareFull: compare.length >= COMPARE_MAX,
+    onCompare: toggleCompare,
+    onOpen: openItem,
+  });
 
   return (
     <>
@@ -192,13 +282,14 @@ export function MenuBrowser({ categories, locale }: { categories: MenuCategory[]
             </label>
             <select
               value={sort}
-              onChange={(e) => setSort(e.target.value as 'default' | 'asc' | 'desc')}
+              onChange={(e) => setSort(e.target.value as Sort)}
               aria-label={isAr ? 'ترتيب' : 'Sort'}
               className="min-w-0 max-w-[9rem] shrink-0 rounded-full border border-black/10 bg-white px-3 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-brand-gold,#C9A86C)]"
             >
               <option value="default">{isAr ? 'الترتيب الافتراضي' : 'Default order'}</option>
               <option value="asc">{isAr ? 'السعر: من الأقل' : 'Price: low to high'}</option>
               <option value="desc">{isAr ? 'السعر: من الأعلى' : 'Price: high to low'}</option>
+              {hasKcal && <option value="kcal">{isAr ? 'السعرات: من الأقل' : 'Calories: low to high'}</option>}
             </select>
             <button
               type="button"
@@ -215,22 +306,38 @@ export function MenuBrowser({ categories, locale }: { categories: MenuCategory[]
             </button>
           </div>
 
-          {showFilters && (availDiets.length > 0 || availAllergens.length > 0 || favs.length > 0) && (
+          {showFilters && (availDiets.length > 0 || availAllergens.length > 0 || favs.length > 0 || hasKcal) && (
             <div className="space-y-2 pb-1">
-              {favs.length > 0 && (
+              {(favs.length > 0 || hasKcal) && (
                 <div className="flex flex-wrap items-center gap-2">
-                  <button
-                    type="button"
-                    aria-pressed={onlyFavs}
-                    onClick={() => setOnlyFavs((v) => !v)}
-                    className={`rounded-full px-3 py-1 text-xs border transition ${
-                      onlyFavs
-                        ? 'bg-[var(--color-brand-espresso,#10213B)] text-white border-[var(--color-brand-espresso,#10213B)]'
-                        : 'bg-white border-black/10 hover:border-[var(--color-brand-bronze,#9F633A)]'
-                    }`}
-                  >
-                    ♥ {isAr ? 'المفضلة' : 'Favourites'} ({favs.length})
-                  </button>
+                  {favs.length > 0 && (
+                    <button
+                      type="button"
+                      aria-pressed={onlyFavs}
+                      onClick={() => setOnlyFavs((v) => !v)}
+                      className={`rounded-full px-3 py-1 text-xs border transition ${
+                        onlyFavs
+                          ? 'bg-[var(--color-brand-espresso,#10213B)] text-white border-[var(--color-brand-espresso,#10213B)]'
+                          : 'bg-white border-black/10 hover:border-[var(--color-brand-bronze,#9F633A)]'
+                      }`}
+                    >
+                      ♥ {isAr ? 'المفضلة' : 'Favourites'} ({favs.length})
+                    </button>
+                  )}
+                  {hasKcal && (
+                    <button
+                      type="button"
+                      aria-pressed={lowCal}
+                      onClick={() => setLowCal((v) => !v)}
+                      className={`rounded-full px-3 py-1 text-xs border transition ${
+                        lowCal
+                          ? 'bg-[var(--color-brand-espresso,#10213B)] text-white border-[var(--color-brand-espresso,#10213B)]'
+                          : 'bg-white border-black/10 hover:border-[var(--color-brand-bronze,#9F633A)]'
+                      }`}
+                    >
+                      🌿 {isAr ? `أقل من ${LOW_KCAL} سعرة` : `Under ${LOW_KCAL} kcal`}
+                    </button>
+                  )}
                 </div>
               )}
               {availDiets.length > 0 && (
@@ -276,7 +383,7 @@ export function MenuBrowser({ categories, locale }: { categories: MenuCategory[]
               {activeCount > 0 && (
                 <button
                   type="button"
-                  onClick={() => { setQuery(''); setDiets([]); setAvoid([]); setOnlyFavs(false); }}
+                  onClick={() => { setQuery(''); setDiets([]); setAvoid([]); setOnlyFavs(false); setLowCal(false); }}
                   className="text-xs underline text-[var(--color-brand-bronze,#9F633A)]"
                 >
                   {isAr ? 'مسح الكل' : 'Clear all'}
@@ -312,6 +419,9 @@ export function MenuBrowser({ categories, locale }: { categories: MenuCategory[]
           {isAr ? `عرض ${shown} من ${total} صنف` : `Showing ${shown} of ${total} items`}
         </p>
 
+        {/* Mood picker */}
+        {activeCount === 0 && <MoodPicker items={allItems} isAr={isAr} onOpen={openItem} />}
+
         {/* Featured strip */}
         {featured.length > 0 && activeCount === 0 && (
           <section aria-labelledby="featured-h">
@@ -321,7 +431,24 @@ export function MenuBrowser({ categories, locale }: { categories: MenuCategory[]
             </h2>
             <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5" role="list">
               {featured.map((p) => (
-                <ProductCard key={`f-${p._id}`} product={p} isAr={isAr} compact fav={favs.includes(p._id)} onFav={toggleFav} />
+                <ProductCard key={`f-${p._id}`} {...cardProps(p)} compact />
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {/* Right now (UAE time of day) */}
+        {daypart && rightNow.length > 0 && activeCount === 0 && (
+          <section aria-labelledby="now-h">
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--color-brand-bronze,#9F633A)]">
+              {DAYPART_LABELS[daypart][isAr ? 1 : 0]}
+            </p>
+            <h2 id="now-h" className="mb-5 mt-1 text-2xl font-bold text-[var(--color-brand-espresso,#10213B)]">
+              {greeting[daypart][isAr ? 1 : 0]}
+            </h2>
+            <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5" role="list">
+              {rightNow.map((p) => (
+                <ProductCard key={`n-${p._id}`} {...cardProps(p)} compact />
               ))}
             </ul>
           </section>
@@ -345,7 +472,7 @@ export function MenuBrowser({ categories, locale }: { categories: MenuCategory[]
               </div>
               <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6" role="list">
                 {category.products.map((p) => (
-                  <ProductCard key={p._id} product={p} isAr={isAr} fav={favs.includes(p._id)} onFav={toggleFav} />
+                  <ProductCard key={p._id} {...cardProps(p)} />
                 ))}
               </ul>
             </section>
@@ -357,24 +484,81 @@ export function MenuBrowser({ categories, locale }: { categories: MenuCategory[]
           </div>
         )}
       </div>
+
+      {/* Compare tray */}
+      {compareItems.length > 0 && (
+        <div className="fixed inset-x-0 bottom-4 z-30 flex justify-center px-4">
+          <div className="flex items-center gap-3 rounded-full bg-[var(--color-brand-espresso,#10213B)] py-2 ps-5 pe-2 text-sm text-white shadow-2xl">
+            <span>
+              ⇄ {isAr ? `${compareItems.length} للمقارنة` : `${compareItems.length} to compare`}
+              <span className="ms-1 text-white/50">({isAr ? `حتى ${COMPARE_MAX}` : `max ${COMPARE_MAX}`})</span>
+            </span>
+            <button type="button" onClick={() => setCompare([])} className="text-white/70 underline">
+              {isAr ? 'مسح' : 'Clear'}
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowCompare(true)}
+              disabled={compareItems.length < 2}
+              className="rounded-full bg-[var(--color-brand-gold,#C9A86C)] px-4 py-2 font-semibold text-[var(--color-brand-espresso,#10213B)] disabled:opacity-50"
+            >
+              {isAr ? 'قارن الآن' : 'Compare now'}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {openItemData && (
+        <ItemSheet
+          key={openItemData._id}
+          item={openItemData}
+          isAr={isAr}
+          locale={locale}
+          fav={favs.includes(openItemData._id)}
+          onFav={toggleFav}
+          comparing={compare.includes(openItemData._id)}
+          compareFull={compare.length >= COMPARE_MAX}
+          onCompare={toggleCompare}
+          onClose={closeItem}
+        />
+      )}
+      {showCompare && compareItems.length > 0 && (
+        <CompareDialog items={compareItems} isAr={isAr} onRemove={toggleCompare} onClose={() => setShowCompare(false)} />
+      )}
     </>
   );
 }
 
-function ProductCard({ product: p, isAr, compact, fav, onFav }: { product: MenuProduct; isAr: boolean; compact?: boolean; fav: boolean; onFav: (id: string) => void }) {
+function ProductCard({
+  product: p, isAr, compact, fav, onFav, comparing, compareFull, onCompare, onOpen,
+}: {
+  product: EnrichedProduct;
+  isAr: boolean;
+  compact?: boolean;
+  fav: boolean;
+  onFav: (id: string) => void;
+  comparing: boolean;
+  compareFull: boolean;
+  onCompare: (id: string) => void;
+  onOpen: (p: EnrichedProduct) => void;
+}) {
   const name = isAr ? p.nameAr : p.nameEn;
   const desc = isAr ? p.descriptionAr : p.descriptionEn;
+  const temp = p.temp ? TEMP_LABELS[p.temp] : null;
   return (
     <li
       className={`group relative flex flex-col overflow-hidden rounded-2xl bg-white shadow-sm ring-1 transition hover:-translate-y-0.5 hover:shadow-lg ${
         p.isFeatured ? 'ring-2 ring-[var(--color-brand-gold,#C9A86C)]' : 'ring-black/5'
       }`}
     >
-      <div className={`relative overflow-hidden ${compact ? 'h-44' : 'h-56 sm:h-60'} bg-gradient-to-br from-[var(--color-brand-espresso,#10213B)] to-[var(--color-brand-bronze,#9F633A)]`}>
+      <div
+        data-item-media={p._id}
+        className={`relative overflow-hidden ${compact ? 'h-44' : 'h-56 sm:h-60'} bg-gradient-to-br from-[var(--color-brand-espresso,#10213B)] to-[var(--color-brand-bronze,#9F633A)]`}
+      >
         {p.productImage?.asset?.url ? (
           <CmsImage
             image={p.productImage}
-            alt={name}
+            alt=""
             sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
             className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
           />
@@ -395,31 +579,40 @@ function ProductCard({ product: p, isAr, compact, fav, onFav }: { product: MenuP
             </span>
           )}
         </div>
-        <button
-          type="button"
-          onClick={() => onFav(p._id)}
-          aria-pressed={fav}
-          aria-label={`${isAr ? 'إضافة إلى المفضلة: ' : 'Favourite: '}${name}`}
-          className="absolute top-3 end-3 flex h-10 w-10 items-center justify-center rounded-full bg-white/95 text-lg shadow focus-visible:outline-2 focus-visible:outline-[var(--color-focus-ring)]"
-          style={{ color: fav ? 'var(--color-error)' : 'var(--color-text-muted)' }}
-        >
-          <span aria-hidden>{fav ? '♥' : '♡'}</span>
-        </button>
         {p.displayPriceAed != null && (
           <span className="absolute bottom-3 end-3 rounded-full bg-white/95 px-3 py-1 text-sm font-bold text-[var(--color-brand-espresso,#10213B)] shadow">
-            {isAr ? `${p.displayPriceAed} د.إ` : `AED ${p.displayPriceAed}`}
+            {priceText(p.displayPriceAed, isAr)}
+          </span>
+        )}
+        {p.kcal != null && (
+          <span className="absolute bottom-3 start-3 rounded-full bg-[var(--color-brand-espresso,#10213B)]/90 px-2.5 py-1 text-xs font-semibold text-white shadow">
+            {p.kcal} {isAr ? 'سعرة' : 'kcal'}
           </span>
         )}
       </div>
 
+      {/* The name button opens the details sheet; its ::after covers the card so the whole card is clickable. */}
       <div className="flex flex-1 flex-col p-4">
-        <h3 className="font-semibold text-lg text-[var(--color-brand-espresso,#10213B)]">{name}</h3>
+        <h3 className="font-semibold text-lg text-[var(--color-brand-espresso,#10213B)]">
+          <button
+            type="button"
+            onClick={() => onOpen(p)}
+            className="text-start after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:after:rounded-2xl focus-visible:after:ring-2 focus-visible:after:ring-[var(--color-focus-ring)]"
+          >
+            {name}
+          </button>
+        </h3>
         {!isAr && p.nameAr && <p className="text-sm text-black/40" dir="rtl" lang="ar">{p.nameAr}</p>}
         {desc && !compact && <p className="mt-2 text-sm text-black/60 line-clamp-2">{desc}</p>}
 
-        {p.dietaryFlags && p.dietaryFlags.length > 0 && (
+        {(temp || (p.dietaryFlags && p.dietaryFlags.length > 0)) && (
           <ul className="mt-3 flex flex-wrap gap-1.5" role="list" aria-label={isAr ? 'النظام الغذائي' : 'Dietary'}>
-            {p.dietaryFlags.map((f) => (
+            {temp && (
+              <li className="rounded-full bg-[var(--color-brand-ivory,#FAF8F5)] px-2 py-0.5 text-xs text-[var(--color-brand-espresso,#10213B)] ring-1 ring-[var(--color-brand-sand,#E5DBD0)]">
+                {temp[2]} {temp[isAr ? 1 : 0]}
+              </li>
+            )}
+            {p.dietaryFlags?.map((f) => (
               <li key={f} className="rounded-full bg-emerald-50 px-2 py-0.5 text-xs text-emerald-800 ring-1 ring-emerald-200">
                 {DIET_LABELS[f]?.[2]} {label(DIET_LABELS, f, isAr)}
               </li>
@@ -428,14 +621,42 @@ function ProductCard({ product: p, isAr, compact, fav, onFav }: { product: MenuP
         )}
 
         {p.allergens && p.allergens.length > 0 && !compact && (
-          <div className="mt-auto pt-3">
-            <p className="text-xs text-amber-800">
-              <span className="font-semibold">{isAr ? 'يحتوي على: ' : 'Contains: '}</span>
-              {p.allergens.map((a) => label(ALLERGEN_LABELS, a, isAr)).join(isAr ? '، ' : ', ')}
-            </p>
+          <p className="mt-3 text-xs text-amber-800">
+            <span className="font-semibold">{isAr ? 'يحتوي على: ' : 'Contains: '}</span>
+            {p.allergens.map((a) => label(ALLERGEN_LABELS, a, isAr)).join(isAr ? '، ' : ', ')}
+          </p>
+        )}
+
+        {!compact && (
+          <div className="relative z-10 mt-auto flex justify-end pt-3">
+            <button
+              type="button"
+              onClick={() => onCompare(p._id)}
+              aria-pressed={comparing}
+              disabled={!comparing && compareFull}
+              className={`rounded-full border px-3 py-1 text-xs font-medium transition disabled:opacity-40 ${
+                comparing
+                  ? 'border-[var(--color-brand-espresso,#10213B)] bg-[var(--color-brand-espresso,#10213B)] text-white'
+                  : 'border-black/10 text-[var(--color-brand-espresso,#10213B)] hover:border-[var(--color-brand-bronze,#9F633A)]'
+              }`}
+            >
+              ⇄ {comparing ? (isAr ? 'في المقارنة' : 'Comparing') : isAr ? 'قارن' : 'Compare'}
+            </button>
           </div>
         )}
       </div>
+
+      {/* Above the card-wide click area */}
+      <button
+        type="button"
+        onClick={() => onFav(p._id)}
+        aria-pressed={fav}
+        aria-label={`${isAr ? 'إضافة إلى المفضلة: ' : 'Favourite: '}${name}`}
+        className="absolute top-3 end-3 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-white/95 text-lg shadow focus-visible:outline-2 focus-visible:outline-[var(--color-focus-ring)]"
+        style={{ color: fav ? 'var(--color-error)' : 'var(--color-text-muted)' }}
+      >
+        <span aria-hidden>{fav ? '♥' : '♡'}</span>
+      </button>
     </li>
   );
 }

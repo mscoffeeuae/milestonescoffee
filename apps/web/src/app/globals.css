@@ -63,8 +63,8 @@
   --spacing-3xl:  4rem;      /* 64px */
 
   /* Typography — PLACEHOLDER until brand fonts approved */
-  --font-heading: var(--font-montserrat), system-ui, sans-serif;  /* brand font — company profile */
-  --font-body:    var(--font-montserrat), system-ui, sans-serif;
+  --font-heading: var(--font-montserrat, system-ui), system-ui, sans-serif;  /* brand font — company profile */
+  --font-body:    var(--font-montserrat, system-ui), system-ui, sans-serif;
   --font-mono:    ui-monospace, monospace;
 
   /* Radius */
@@ -95,10 +95,14 @@
 
 /* Montserrat's next/font variable is set on <body>, so resolve font tokens there */
 body {
-  --font-heading: var(--font-montserrat), system-ui, sans-serif;
-  --font-body:    var(--font-montserrat), system-ui, sans-serif;
+  --font-heading: var(--font-montserrat, system-ui), system-ui, sans-serif;
+  --font-body:    var(--font-montserrat, system-ui), system-ui, sans-serif;
   font-family: var(--font-body);
 }
+
+/* Menu item card → detail sheet morph (View Transitions API; ignored where unsupported) */
+::view-transition-group(ms-item-media) { animation-duration: 320ms; animation-timing-function: cubic-bezier(.2,.8,.2,1); }
+@media (prefers-reduced-motion: reduce) { ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } }
 
 /* ─── Base reset and global styles ────────────────────────────────────────── */
 

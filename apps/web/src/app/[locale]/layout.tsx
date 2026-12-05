@@ -2,9 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getDict } from '@milestones/i18n';
 import type { Locale } from '@milestones/contracts';
-import { Montserrat } from 'next/font/google';
-
-const montserrat = Montserrat({ subsets: ['latin'], weight: ['400', '500', '600', '700'], display: 'swap', variable: '--font-montserrat' });
+import { montserrat } from '@/lib/fonts';
 
 export const supportedLocales: Locale[] = ['en', 'ar'];
 
