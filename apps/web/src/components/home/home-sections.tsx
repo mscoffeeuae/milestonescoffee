@@ -6,6 +6,7 @@ export interface FeaturedProduct {
   _id: string;
   nameEn: string;
   nameAr: string | null;
+  slug?: string | null;
   descriptionEn: string | null;
   descriptionAr: string | null;
   displayPriceAed: number | null;
@@ -47,17 +48,24 @@ export function FeaturedDrinks({ products, locale }: { products: FeaturedProduct
         {products.map((p) => {
           const name = (isAr && p.nameAr) || p.nameEn;
           const desc = isAr ? p.descriptionAr || p.descriptionEn : p.descriptionEn;
+          const img = p.productImageThumb?.asset?.url ? p.productImageThumb : p.productImage;
           return (
             <li key={p._id}>
-              <a href={`/${locale}/menu`} className="ms-card ms-surface" style={{ display: 'block', height: '100%', overflow: 'hidden', textDecoration: 'none', color: 'inherit' }}>
-                <div style={{ aspectRatio: '4 / 3', background: 'var(--color-bg-muted)' }}>
-                  {/* Featured row is a list of small cards, so it uses the 600px thumbnail. */}
-                  <CmsImage
-                    image={p.productImageThumb?.asset?.url ? p.productImageThumb : p.productImage}
-                    alt=""
-                    sizes="(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw"
-                    className="block h-full w-full object-cover"
-                  />
+              <a href={`/${locale}/menu${p.slug ? `#item-${encodeURIComponent(p.slug)}` : ''}`} className="ms-card ms-surface" style={{ display: 'block', height: '100%', overflow: 'hidden', textDecoration: 'none', color: 'inherit' }}>
+                <div
+                  className="relative bg-gradient-to-br from-[var(--color-brand-espresso,#10213B)] to-[var(--color-brand-bronze,#9F633A)]"
+                  style={{ aspectRatio: '4 / 3' }}
+                >
+                  {img?.asset?.url ? (
+                    /* Featured row is a list of small cards, so it uses the 600px thumbnail. */
+                    <CmsImage image={img} alt="" sizes="(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw" className="block h-full w-full object-cover" />
+                  ) : (
+                    <span aria-hidden className="absolute inset-0 flex items-center justify-center p-4 text-center">
+                      <span className="line-clamp-3 font-[family-name:var(--font-heading)] text-lg font-bold uppercase leading-tight tracking-[0.08em] text-[var(--color-brand-gold,#C9A86C)]">
+                        {name}
+                      </span>
+                    </span>
+                  )}
                 </div>
                 <div style={{ padding: 'var(--spacing-md)' }}>
                   <h3 style={{ margin: 0, fontSize: '1.05rem', color: 'var(--color-brand-espresso)' }}>

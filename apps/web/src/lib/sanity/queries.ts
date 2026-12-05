@@ -125,6 +125,7 @@ export const FEATURED_PRODUCTS_QUERY = `
     _id,
     nameEn,
     nameAr,
+    "slug": slug.current,
     descriptionEn,
     descriptionAr,
     displayPriceAed,
