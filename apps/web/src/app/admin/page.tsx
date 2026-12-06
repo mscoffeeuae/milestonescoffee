@@ -2,10 +2,9 @@ import { requireAdmin } from '@/lib/admin/guard';
 import { formatDubai, getT } from '@/lib/admin/lang';
 import type { MissingField } from '@/lib/admin/data';
 import { getGaReport } from '@/lib/admin/ga4';
-import { getHealth } from '@/lib/admin/health';
 import { CALORIE_DEADLINE, daysUntil, getDashboard, pctChange } from '@/lib/admin/dashboard-data';
 import { CLICK_KINDS } from '@/lib/branch-clicks';
-import { HealthAlerts } from '@/components/admin/health-alerts';
+import { HealthSummary } from '@/components/admin/health-alerts';
 import { BarList, Card, ConnectGa } from '@/components/admin/ui';
 import { GaOverview } from '@/components/admin/ga-panels';
 import { TrendChart } from '@/components/admin/trend-chart';
@@ -21,8 +20,7 @@ export default async function DashboardPage() {
   const locale = lang === 'ar' ? 'ar-AE' : 'en-GB';
   const fill = (s: string, v: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (_, k: string) => String(v[k] ?? ''));
 
-  const [{ snap, menu, offers, engagement: eng, activity }, ga] = await Promise.all([getDashboard(), getGaReport(30, false)]);
-  const health = await getHealth(snap);
+  const [{ snap, menu, offers, engagement: eng, activity, health }, ga] = await Promise.all([getDashboard(), getGaReport(30, false)]);
 
   // Header
   const hour = Number(new Intl.DateTimeFormat('en-GB', { hour: 'numeric', hourCycle: 'h23', timeZone: 'Asia/Dubai' }).format(new Date()));
@@ -73,27 +71,90 @@ export default async function DashboardPage() {
 
   const btn = 'inline-flex items-center gap-1.5 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-bg-elevated)] px-3 py-1.5 text-sm font-medium text-[var(--color-text-primary)] no-underline hover:border-[var(--color-interactive)] hover:text-[var(--color-interactive-hover)]';
 
+  const h2 = 'm-0 text-base font-semibold text-[var(--color-text-primary)]';
+  const more = 'text-sm text-[var(--color-interactive-hover)] hover:underline';
+
+  const trend = (
+    <Card className="lg:col-span-2">
+      <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
+        <div>
+          <h2 className={h2}>{t('dTrend')}</h2>
+          <p className="m-0 mt-0.5 text-xs text-[var(--color-text-muted)]">{t('dTrendHelp')}</p>
+        </div>
+        <a href="/admin/branches/insights" className={more}>{t('viewAll')}</a>
+      </div>
+      {eng.total === 0 ? (
+        <p className="py-10 text-center text-sm text-[var(--color-text-muted)]">{t('dNoClicks')}</p>
+      ) : (
+        <TrendChart points={eng.days} label={t('dTrend')} valueLabel={t('dActionsUnit')} showData={t('dShowData')} hideData={t('dHideData')} dateLabel={t('dDate')} locale={locale} />
+      )}
+    </Card>
+  );
+
+  const calories = menu && (
+    <Card title={t('dCalTitle')}>
+      <div className="flex items-baseline justify-between gap-2">
+        <p className="m-0 text-2xl font-semibold tabular-nums text-[var(--color-text-primary)]" dir="ltr">
+          {menu.active ? Math.round((menu.withCalories / menu.active) * 100) : 0}%
+        </p>
+        <p className="m-0 text-xs text-[var(--color-text-muted)]">{calDays >= 0 ? fill(t('dCalDays'), { n: calDays }) : t('dCalPast')}</p>
+      </div>
+      <div className="mt-2 h-2 rounded-full bg-[var(--color-bg-muted)]">
+        <div className="h-2 rounded-full bg-[var(--color-interactive)]" style={{ width: `${menu.active ? (menu.withCalories / menu.active) * 100 : 0}%` }} />
+      </div>
+      {calMissing > 0 && (
+        <p className="m-0 mt-3 text-sm text-[var(--color-text-secondary)]">
+          {t('dCalHelp')} <strong className="text-[var(--color-text-primary)]">{calMissing}</strong> · <a href="/admin/menu" className={more}>{t('dCalAdd')}</a>
+        </p>
+      )}
+    </Card>
+  );
+
+  const offersCard = (
+    <Card>
+      <div className="mb-3 flex items-center justify-between gap-2">
+        <h2 className={h2}>{t('dOffersTitle')}</h2>
+        <a href="/admin/offers" className={more}>{t('viewAll')}</a>
+      </div>
+      <dl className="m-0 grid grid-cols-3 gap-2 text-center">
+        {(['active', 'upcoming', 'expired'] as const).map((st) => (
+          <div key={st} className="rounded-[var(--radius-md)] bg-[var(--color-bg-muted)] px-2 py-2">
+            <dd className="m-0 text-xl font-semibold tabular-nums text-[var(--color-text-primary)]">{offers.filter((o) => o.status === st).length}</dd>
+            <dt className="text-[11px] text-[var(--color-text-muted)]">{t(st === 'active' ? 'offerActive' : st === 'upcoming' ? 'offerUpcoming' : 'offerExpired')}</dt>
+          </div>
+        ))}
+      </dl>
+      <p className="m-0 mt-3 text-sm text-[var(--color-text-secondary)]">
+        {nextEnding ? (
+          <>
+            <span className="text-[var(--color-text-muted)]">{t('dNextEnding')}: </span>
+            <span className="font-medium text-[var(--color-text-primary)]">{lang === 'ar' && nextEnding.titleAr ? nextEnding.titleAr : nextEnding.titleEn}</span>
+            {' · '}{endsIn !== null && endsIn <= 0 ? t('dEndsToday') : fill(t('dEndsIn'), { n: endsIn ?? 0 })}
+          </>
+        ) : activeOffers.length === 0 ? t('dNoActiveOffers') : null}
+      </p>
+    </Card>
+  );
+
   return (
-    <div className="space-y-[var(--spacing-xl)]">
+    <div className="space-y-[var(--spacing-lg)]">
       {/* Header */}
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-sm text-[var(--color-text-muted)]">{today}</p>
-          <h1 className="mt-1 text-2xl font-semibold md:text-3xl" style={{ fontFamily: 'var(--font-heading)' }}>{greet}</h1>
-          <p className="mt-1 text-sm text-[var(--color-text-secondary)]">{t('dashSub')}</p>
+          <p className="m-0 text-sm text-[var(--color-text-muted)]">{today}</p>
+          <h1 className="m-0 mt-1 text-2xl font-semibold md:text-3xl" style={{ fontFamily: 'var(--font-heading)' }}>{greet}</h1>
+          <p className="m-0 mt-1 text-sm text-[var(--color-text-secondary)]">{t('dashSub')}</p>
         </div>
         <nav aria-label={t('dQuick')} className="flex flex-wrap gap-2">
           <a href="/admin/menu/new" className={`${btn} border-transparent bg-[var(--color-interactive)] text-white hover:bg-[var(--color-interactive-hover)] hover:text-white`}>{Icon.plus}{t('addItem')}</a>
           <a href="/admin/branches/new" className={btn}>{Icon.plus}{t('addBranch')}</a>
           <a href="/admin/menu/qr" className={btn}>{Icon.qr}{t('menuQr')}</a>
-          <a href="/admin/branches/insights" className={btn}>{Icon.chart}{t('branchInsights')}</a>
-          <a href={`/${lang}`} target="_blank" rel="noreferrer" className={btn}>{Icon.ext}{t('dViewSite')}</a>
         </nav>
       </header>
       {snap.usingFallback && <p className="text-sm text-[var(--color-warning)]">{t('fallbackNote')}</p>}
 
-      {/* KPI row */}
-      <div className="grid grid-cols-1 gap-[var(--spacing-md)] sm:grid-cols-2 xl:grid-cols-4">
+      {/* 1. Headline numbers */}
+      <div className="grid grid-cols-2 gap-[var(--spacing-sm,0.75rem)] sm:gap-[var(--spacing-md)] xl:grid-cols-4">
         <KpiTile
           label={t('dActions30')}
           icon={Icon.tap}
@@ -125,47 +186,28 @@ export default async function DashboardPage() {
         />
       </div>
 
-      <HealthAlerts groups={health.groups} branches={health.branches} t={t} />
-
-      {/* Engagement */}
+      {/* 2. Engagement + what needs fixing */}
       <div className="grid gap-[var(--spacing-md)] lg:grid-cols-3">
-        <Card className="lg:col-span-2">
-          <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
-            <div>
-              <h2 className="text-base font-semibold text-[var(--color-text-primary)]">{t('dTrend')}</h2>
-              <p className="mt-0.5 text-xs text-[var(--color-text-muted)]">{t('dTrendHelp')}</p>
-            </div>
-            <a href="/admin/branches/insights" className="text-sm text-[var(--color-interactive-hover)] underline-offset-2 hover:underline">{t('viewAll')}</a>
-          </div>
-          {eng.total === 0 ? (
-            <p className="py-10 text-center text-sm text-[var(--color-text-muted)]">{t('dNoClicks')}</p>
-          ) : (
-            <TrendChart
-              points={eng.days}
-              label={t('dTrend')}
-              valueLabel={t('dActionsUnit')}
-              showData={t('dShowData')}
-              hideData={t('dHideData')}
-              dateLabel={t('dDate')}
-              locale={locale}
-            />
-          )}
-        </Card>
-        <div className="grid gap-[var(--spacing-md)]">
-          <Card title={t('dByType')}><BarList rows={byKind} t={t} /></Card>
-          <Card title={t('dTopBranches')}><BarList rows={topBranches} t={t} /></Card>
-        </div>
+        {trend}
+        <HealthSummary groups={health} branches={branches} t={t} />
       </div>
 
-      {/* Content + compliance */}
+      {/* 3. Breakdown */}
+      <div className="grid gap-[var(--spacing-md)] md:grid-cols-2 lg:grid-cols-3">
+        <Card title={t('dByType')}><BarList rows={byKind} t={t} /></Card>
+        <Card title={t('dTopBranches')}><BarList rows={topBranches} t={t} /></Card>
+        {offersCard}
+      </div>
+
+      {/* 4. Content quality */}
       <div className="grid gap-[var(--spacing-md)] lg:grid-cols-3">
         <Card className="lg:col-span-2">
           <div className="flex flex-col gap-[var(--spacing-lg)] sm:flex-row sm:items-start">
-            <div className="flex items-center gap-4 sm:w-56 sm:flex-col sm:items-start">
+            <div className="flex items-center gap-4 sm:w-52 sm:flex-col sm:items-start">
               <ScoreRing score={score} label={t('dContent')} />
               <div>
-                <h2 className="text-base font-semibold text-[var(--color-text-primary)]">{t('dContent')}</h2>
-                <p className="mt-1 text-xs text-[var(--color-text-muted)]">{t('dContentHelp')}</p>
+                <h2 className={h2}>{t('dContent')}</h2>
+                <p className="m-0 mt-1 text-xs text-[var(--color-text-muted)]">{t('dContentHelp')}</p>
               </div>
             </div>
             <div className="grid min-w-0 flex-1 gap-3">
@@ -174,52 +216,14 @@ export default async function DashboardPage() {
             </div>
           </div>
         </Card>
-        <div className="grid gap-[var(--spacing-md)]">
-          {menu && (
-            <Card title={t('dCalTitle')}>
-              <p className="text-2xl font-semibold tabular-nums text-[var(--color-text-primary)]" dir="ltr">
-                {menu.active ? Math.round((menu.withCalories / menu.active) * 100) : 0}%
-              </p>
-              <p className="mt-0.5 text-xs text-[var(--color-text-muted)]">{calDays >= 0 ? fill(t('dCalDays'), { n: calDays }) : t('dCalPast')}</p>
-              {calMissing > 0 && (
-                <p className="mt-3 text-sm text-[var(--color-text-secondary)]">
-                  {t('dCalHelp')} <strong className="text-[var(--color-text-primary)]">{calMissing}</strong>{' '}
-                  · <a href="/admin/menu" className="text-[var(--color-interactive-hover)] underline-offset-2 hover:underline">{t('dCalAdd')}</a>
-                </p>
-              )}
-            </Card>
-          )}
-          <Card title={t('dOffersTitle')}>
-            <dl className="grid grid-cols-3 gap-2 text-center">
-              {(['active', 'upcoming', 'expired'] as const).map((s) => (
-                <div key={s} className="rounded-[var(--radius-md)] bg-[var(--color-bg-muted)] px-2 py-2">
-                  <dd className="text-xl font-semibold tabular-nums text-[var(--color-text-primary)]">{offers.filter((o) => o.status === s).length}</dd>
-                  <dt className="text-[11px] text-[var(--color-text-muted)]">{t(s === 'active' ? 'offerActive' : s === 'upcoming' ? 'offerUpcoming' : 'offerExpired')}</dt>
-                </div>
-              ))}
-            </dl>
-            <p className="mt-3 text-sm text-[var(--color-text-secondary)]">
-              {nextEnding ? (
-                <>
-                  <span className="text-[var(--color-text-muted)]">{t('dNextEnding')}: </span>
-                  <a href="/admin/offers" className="font-medium text-[var(--color-text-primary)] underline-offset-2 hover:underline">
-                    {lang === 'ar' && nextEnding.titleAr ? nextEnding.titleAr : nextEnding.titleEn}
-                  </a>{' '}
-                  · {endsIn !== null && endsIn <= 0 ? t('dEndsToday') : fill(t('dEndsIn'), { n: endsIn ?? 0 })}
-                </>
-              ) : activeOffers.length === 0 ? (
-                t('dNoActiveOffers')
-              ) : null}
-            </p>
-          </Card>
-        </div>
+        {calories}
       </div>
 
-      {/* Activity + analytics */}
+      {/* 5. Recent activity */}
       <Card>
         <div className="mb-3 flex items-center justify-between gap-2">
-          <h2 className="text-base font-semibold text-[var(--color-text-primary)]">{t('dRecent')}</h2>
-          <a href="/admin/activity" className="text-sm text-[var(--color-interactive-hover)] underline-offset-2 hover:underline">{t('viewAll')}</a>
+          <h2 className={h2}>{t('dRecent')}</h2>
+          <a href="/admin/activity" className={more}>{t('viewAll')}</a>
         </div>
         {activity.length === 0 ? (
           <p className="text-sm text-[var(--color-text-muted)]">{t('activityEmpty')}</p>
@@ -239,9 +243,10 @@ export default async function DashboardPage() {
             ))}
           </ol>
         )}
-        <p className="mt-3 text-xs text-[var(--color-text-muted)]">{t('dLastEdit')}: {formatDubai(snap.lastEdit, lang)}</p>
+        <p className="m-0 mt-3 text-xs text-[var(--color-text-muted)]">{t('dLastEdit')}: {formatDubai(snap.lastEdit, lang)}</p>
       </Card>
 
+      {/* 6. Website analytics */}
       <section className="space-y-[var(--spacing-md)]">
         <h2 className="text-lg font-semibold" style={{ fontFamily: 'var(--font-heading)' }}>{t('analytics')}</h2>
         {ga.status === 'ok' ? <GaOverview r={ga.data} t={t} days={30} /> : <ConnectGa t={t} error={ga.status === 'error'} />}

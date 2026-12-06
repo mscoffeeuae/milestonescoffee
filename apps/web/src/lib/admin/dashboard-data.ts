@@ -2,6 +2,7 @@ import { readClient, writeClient } from './sanity-client';
 import { getSnapshot, type AdminSnapshot } from './data';
 import { listOffers, type AdminOffer } from './offers-data';
 import { listActivity, type ActivityEntry } from './activity';
+import { getHealth, type HealthGroup } from './health';
 import { CLICK_KINDS, uaeDate, type ClickKind } from '../branch-clicks';
 
 /** Everything the admin dashboard shows, fetched in parallel. Never throws. */
@@ -36,6 +37,7 @@ export interface Dashboard {
   offers: AdminOffer[];
   engagement: Engagement;
   activity: ActivityEntry[];
+  health: HealthGroup[];
 }
 
 const EMPTY_KINDS = () => Object.fromEntries(CLICK_KINDS.map((k) => [k, 0])) as Record<ClickKind, number>;
@@ -109,14 +111,16 @@ export async function engagement(days = 30): Promise<Engagement> {
 }
 
 export async function getDashboard(): Promise<Dashboard> {
-  const [snap, menu, offers, eng, act] = await Promise.all([
-    getSnapshot(),
+  const snapP = getSnapshot();
+  const [snap, health, menu, offers, eng, act] = await Promise.all([
+    snapP,
+    getHealth(snapP),
     menuStats(),
     listOffers(),
     engagement(30),
     listActivity({ limit: 8 }).catch(() => ({ entries: [] as ActivityEntry[], total: 0 })),
   ]);
-  return { snap, menu, offers, engagement: eng, activity: act.entries };
+  return { snap, menu, offers, engagement: eng, activity: act.entries, health: health.groups };
 }
 
 /** Whole days from today (UAE) until an ISO date; negative when past. */

@@ -7,7 +7,7 @@ export function Card({ title, children, className = '' }: { title?: string; chil
     <section
       className={`rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-bg-elevated)] p-[var(--spacing-lg)] shadow-[var(--shadow-sm)] ${className}`}
     >
-      {title && <h2 className="mb-[var(--spacing-md)] text-base font-semibold text-[var(--color-text-primary)]">{title}</h2>}
+      {title && <h2 className="mt-0 mb-[var(--spacing-md)] text-base font-semibold text-[var(--color-text-primary)]">{title}</h2>}
       {children}
     </section>
   );

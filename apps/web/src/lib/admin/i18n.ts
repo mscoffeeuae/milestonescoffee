@@ -386,7 +386,7 @@ const dict = {
   dOpenNow: { en: 'Branches open now', ar: 'الفروع المفتوحة الآن' },
   dOfBranches: { en: 'of {n} branches', ar: 'من {n} فرعاً' },
   dActiveItems: { en: 'Active menu items', ar: 'أصناف القائمة النشطة' },
-  dInCategories: { en: 'in {n} categories', ar: 'في {n} فئات' },
+  dInCategories: { en: '{n} categories', ar: '{n} فئات' },
   dActiveOffers: { en: 'Active offers', ar: 'العروض النشطة' },
   dUpcoming: { en: '{n} upcoming', ar: '{n} قادمة' },
   dTrend: { en: 'Customer actions per day', ar: 'تفاعلات العملاء يومياً' },
@@ -420,6 +420,12 @@ const dict = {
   dRecent: { en: 'Recent activity', ar: 'آخر النشاطات' },
   dAllBranches: { en: 'All branches', ar: 'كل الفروع' },
   dLastEdit: { en: 'Last content edit', ar: 'آخر تعديل للمحتوى' },
+  navOverview: { en: 'Overview', ar: 'نظرة عامة' },
+  navContent: { en: 'Content', ar: 'المحتوى' },
+  navTools: { en: 'Tools', ar: 'الأدوات' },
+  navSystem: { en: 'System', ar: 'النظام' },
+  dFix: { en: 'Fix', ar: 'إصلاح' },
+  dAllGood: { en: 'Everything looks complete.', ar: 'كل شيء مكتمل.' },
   dNewOnMenu: { en: '{n} marked new · {f} featured', ar: '{n} جديدة · {f} مميزة' },
 } as const;
 

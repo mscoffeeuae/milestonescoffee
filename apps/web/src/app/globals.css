@@ -228,4 +228,9 @@ a {
 a:hover {
   color: var(--color-interactive-hover);
 }
+
+/* Admin: links are styled per component (utilities still win over this base rule). */
+.admin-root a {
+  text-decoration: none;
+}
 }
