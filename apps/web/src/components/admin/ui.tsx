@@ -60,7 +60,7 @@ export function BarList({ rows, t, labelKey }: { rows: { label: string; value: n
   if (rows.length === 0) return <p className="text-sm text-[var(--color-text-muted)]">{t('noData')}</p>;
   const max = Math.max(...rows.map((r) => r.value), 1);
   return (
-    <ul className="space-y-2" aria-label={labelKey ? t(labelKey) : undefined}>
+    <ul className="m-0 list-none space-y-2 p-0" aria-label={labelKey ? t(labelKey) : undefined}>
       {rows.map((r) => (
         <li key={r.label} className="text-sm">
           <div className="flex justify-between gap-3">
